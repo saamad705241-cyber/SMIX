@@ -280,7 +280,7 @@ import kotlinx.coroutines.*
         }
     }
     if (content) {
-        Line("App language", Mark.Globe, p.get("language", "English")) { select("language", "App language", listOf("English", "हिन्दी")) }
+        Line("App language", Mark.Globe, p.get("language", "English")) { select("language", "App language", listOf("English")) }
         Line("Music region", Mark.Globe, p.get("region", "India")) { select("region", "Music region", regions.keys.toList()) }
     }
     if (!lyrics) return
