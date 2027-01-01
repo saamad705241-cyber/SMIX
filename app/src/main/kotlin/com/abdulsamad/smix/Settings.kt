@@ -326,15 +326,15 @@ fun Track.trusted(): Boolean {
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
         Title("App updates", 20)
         Spacer(Modifier.height(6.dp))
-        Text(updater.status, color = Muted, style = MaterialTheme.typography.bodyMedium)
+        Text(updater.status, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         if (updater.latestVersion != null) {
             Spacer(Modifier.height(6.dp))
-            Text("Latest version: ${updater.latestVersion}", color = Ink, style = MaterialTheme.typography.labelLarge)
+            Text("Latest version: ${updater.latestVersion}", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelLarge)
         }
         if (updater.downloading) {
             Spacer(Modifier.height(10.dp))
             LinearProgressIndicator(progress = { updater.progress / 100f }, modifier = Modifier.fillMaxWidth())
-            Text("${updater.progress}% downloaded", color = Muted, style = MaterialTheme.typography.labelSmall)
+            Text("${updater.progress}% downloaded", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
         }
         if (updater.downloaded) {
             Spacer(Modifier.height(8.dp))
@@ -352,8 +352,8 @@ fun Track.trusted(): Boolean {
         }
         if (updater.changelog.isNotBlank()) {
             Spacer(Modifier.height(8.dp))
-            Text("What's new", color = Ink, style = MaterialTheme.typography.titleSmall)
-            Text(updater.changelog, color = Muted, style = MaterialTheme.typography.bodySmall)
+            Text("What's new", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleSmall)
+            Text(updater.changelog, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         }
     }
 }
