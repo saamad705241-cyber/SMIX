@@ -1,54 +1,99 @@
-# SMIX 2.3 · Android
+# SMIX 2.3 for Android
 
-Copyright (C) 2027 Abdul Samad. **Created, developed and maintained by Abdul Samad.** Licensed under GPL-3.0. Required third-party notices and license details are in [NOTICE.md](NOTICE.md).
+**Created, developed, and maintained by Abdul Samad.**  
+SMIX is an independent Android music app project. This repository is the official source repository published by the project owner.
 
-## फ़ोन पर इस्तेमाल
+Copyright (C) 2027 Abdul Samad. Licensed under **GPL-3.0**. Required third-party notices and license details are preserved in [NOTICE.md](NOTICE.md) and the applicable bundled license files.
 
-Android 7 या नया चाहिए। SMIX 2.2.0 की ऊपर से installation के लिए SMIX-2.3.apk खोलें और Update चुनें। App को uninstall करने से उसका निजी data हट जाता है। 2.0 की local Library वही रहती है। 1.x का पुराना database import नहीं होता है।
+## Project status
 
-- पहली बार भाषा, playback और notification चुनें। खाता जोड़ना वैकल्पिक है। Guest में भी Search और playback हैं। गानों की उपलब्धता music provider पर निर्भर है।
-- किसी गाने के menu में Download चुनें। पूरा होने पर Library → Downloads में मिलेगा। Internet न होने पर सिर्फ पूरे downloads चल सकते हैं।
-- Discover में दाएँ Like, बाएँ Skip, ऊपर Queue और cover पर tap करने से पूरा गाना चलेगा। Undo उसी दौर का आखिरी चुनाव बदलता है।
-- Listen Together के लिए दोनों फ़ोन एक ही Wi-Fi पर रखें। एक फ़ोन पर Create room करें, दूसरे पर पूरा code paste करके Join room दबाएँ। Host playback चलाता है। ऐसे Wi-Fi पर काम नहीं करेगा जहाँ आपस में डिवाइस जुड़ नहीं सकते। Code निजी रखें।
-- Settings → Backup & restore से Library का JSON save करें। इसमें audio, खाते और passwords शामिल नहीं हैं। Settings → About SMIX → Open source licenses → Export bundled source से इसी build का source ZIP निकाला जा सकता है।
+This source archive includes the SMIX 2.3 player tray and vinyl artwork treatment, Discover mood filters and session likes, incremental recommendation loading, and the updated Daily Mix presentation.
 
-## Windows पर build
+The following items are **not yet complete or verified**: the authoritative YouTube Music counterpart resolver and segment-based audio/video position mapping; the full requested video control set; live-provider Discover ranking and no-repeat behavior; and several player transition and reduced-motion checks. See [PATCH-NOTES.md](PATCH-NOTES.md).
 
-1. ZIP को छोटी path में Extract All करें। उदाहरण के लिए C:\Apps\SMIX-2.3 में settings.gradle.kts और gradlew.bat साथ दिखने चाहिए।
-2. Android Studio और JDK 25 install करें। Android Studio के SDK Manager में Android SDK Platform 37.2 और Android SDK Build-Tools 36.0.0 और 37.0.0 install करें। Show Package Details से versions मिलेंगे। Gradle JDK को JDK 25 पर रखें। Terminal के लिए JAVA_HOME भी इसी JDK folder पर रखें। java -version से जाँचें।
-3. Android Studio में File → Open से यही project folder खोलें और Gradle Sync पूरा होने दें। पहली बार Google Maven, Maven Central, Gradle और JitPack तक internet चाहिए। GitHub repository, NDK, metroproto या libopus submodule की ज़रूरत नहीं है।
-4. जल्दी जाँचने के लिए Android Studio के Terminal में नीचे की command चलाएँ। Debug app का अलग package com.abdulsamad.smix.dev है।
+A signed APK and physical-device verification are separate release steps. No release signing key is included in this repository.
+
+## Requirements
+
+- Android 7.0 (API 24) or newer.
+- Android Studio with the Android SDK.
+- JDK 25 for the Gradle build.
+- Android SDK Platform 37.2 and Build-Tools 36.0.0 and 37.0.0, as required by this project configuration.
+- Internet access for the first Gradle sync/build to download dependencies from Google Maven, Maven Central, Gradle Plugin Portal, and JitPack.
+
+## Build a debug APK on Windows
+
+1. Clone or download this repository.
+2. Open the project root in Android Studio. The root folder contains `settings.gradle.kts` and `gradlew.bat`.
+3. Install the required SDK packages in Android Studio's SDK Manager.
+4. Set the Gradle JDK to JDK 25. Make sure `JAVA_HOME` points to the same JDK.
+5. Allow Gradle Sync to finish.
+6. In the Android Studio Terminal, run:
 
 ```powershell
-.\gradlew.bat :app:testDebugUnitTest :app:assembleDebug --no-configuration-cache
+.\\gradlew.bat :app:testDebugUnitTest :app:assembleDebug --no-configuration-cache
 ```
 
-Debug APK app\build\outputs\apk\debug में मिलेगा। Render test की images app\build\qa में बनती हैं। इनके काल्पनिक गाने और रंग केवल tests में हैं।
+The debug APK is generated at:
 
-## Signed update
+```
+app\\build\\outputs\\apk\\debug\\app-debug.apk
+```
 
-Android Studio में Build → Generate Signed Bundle / APK → APK → app चुनें। Choose existing से निजी SMIX-release.p12 खोलें। Alias smix-release है। सुरक्षित रखे हुए passwords भरें। Release चुनकर Finish करें। उसी certificate के बिना पुरानी release को update नहीं किया जा सकता। अगली release के लिए app/build.gradle.kts में versionCode को 47 से ऊपर और versionName को आगे बढ़ाएँ। About और Settings का version भी बदलें।
+The debug build uses the separate application ID `com.abdulsamad.smix.dev`.
 
-Command line पर signing के लिए KEYSTORE_PATH को project से बाहर की .p12 file की absolute path दें। KEYSTORE_PASSWORD और KEY_PASSWORD को अपने निजी environment में दें। Project या Git में असली passwords न रखें। इनकी गैरमौजूदगी में release output unsigned है। Linux या macOS पर gradlew.bat की जगह ./gradlew चलाएँ।
+## Build on Linux or macOS
+
+After installing the same JDK and Android SDK packages, run:
+
+```bash
+./gradlew :app:testDebugUnitTest :app:assembleDebug --no-configuration-cache
+```
+
+## Create a signed release APK
+
+In Android Studio, choose **Build → Generate Signed Bundle / APK → APK**, select the `app` module, and use the original SMIX release signing key. The configured alias is `smix-release`.
+
+For command-line signing, set these environment variables in your private build environment:
+
+- `KEYSTORE_PATH`: absolute path to your private PKCS#12 keystore.
+- `KEYSTORE_PASSWORD`: keystore password.
+- `KEY_PASSWORD`: key password (may be the same as the keystore password).
+
+Then run:
 
 ```powershell
-.\gradlew.bat :app:testDebugUnitTest :app:assembleRelease --no-configuration-cache
+.\\gradlew.bat :app:testDebugUnitTest :app:assembleRelease --no-configuration-cache
 ```
 
-Output app\build\outputs\apk\release में देखें। Distribution के लिए signed APK के साथ इसी version का पूरा source ZIP दें। अपनी signing key, passwords और local.properties कभी साझा न करें।
+If no keystore environment variables are provided, the release output is **unsigned**. Never commit or share the keystore, passwords, `local.properties`, or private credentials. A signed update must use the same signing certificate as the already-installed app; without the original key, an update that preserves the existing app installation cannot be signed.
 
+## App usage
 
-## Provider setup
+- On first launch, choose language, playback, and notification preferences. Account connection is optional; guest mode supports Search and playback.
+- Track availability depends on the configured music provider.
+- Use a track's menu to download it. Completed downloads appear in **Library → Downloads**. Only completed downloads can play without an internet connection.
+- In Discover, swipe right to Like and left to Skip. Swipe up to open Queue; tap the artwork to play the full track. Undo reverses the most recent choice in the current session.
+- For Listen Together, connect both devices to the same Wi-Fi network. Create a room on one device, then enter the full room code on the other device and choose Join room. The host controls playback. This may not work on networks that isolate devices from one another. Keep room codes private.
+- Use **Settings → Backup & restore** to export a Library JSON backup. It does not contain audio files, account credentials, or passwords.
+- **Settings → About SMIX → Open source licenses → Export bundled source** exports the editable source archive for that build.
 
-Guest playback uses the existing InnerTubeX source. No developer secret is required for guest mode. To enable the optional Google import, register an Android OAuth client for com.abdulsamad.smix with the release signing certificate's SHA-1, enable YouTube Data API v3 and authorize users for the read-only scope in your own project. Debug uses com.abdulsamad.smix.dev and its own certificate. For Spotify register com.abdulsamad.smix://spotify/callback with your developer account and enter the public client ID in the Spotify sheet. This is a PKCE public client. Never enter a client secret. These are optional metadata imports. Spotify songs are matched to the streaming catalog by title and artist. Each refresh requests a page of up to 20 saved Spotify tracks or 50 liked YouTube videos filtered to music. The imported playlists persist locally, authorization lasts for this session. Full bidirectional library sync is outside this version.
+## Optional provider setup
 
-See [VERIFY.md](VERIFY.md) for the test procedure and device checklist.
+Guest playback uses the existing InnerTubeX source and does not require a developer API secret.
 
+Optional Google import requires an Android OAuth client for `com.abdulsamad.smix`, configured with the release signing certificate SHA-1, YouTube Data API v3 enabled, and the read-only authorization scope. Debug uses `com.abdulsamad.smix.dev` and its own signing certificate.
 
-## Project identity
+For Spotify, register `com.abdulsamad.smix://spotify/callback` with your developer account and enter the public client ID in the Spotify sheet. This is a PKCE public client; never enter a client secret. These are optional metadata imports. Spotify tracks are matched to the streaming catalog by title and artist. Full bidirectional library synchronization is outside this version.
 
-SMIX is an independent Android music app project created and maintained by **Abdul Samad**. This repository is the official source repository published by the project owner. Product and release support: see the repository Issues page. Third-party components remain separately credited in NOTICE.md and their applicable license files.
+## Verification
 
-## Release status
+Follow [VERIFY.md](VERIFY.md) for the test procedure and device checklist.
 
-This source archive includes the 2.3 player tray and vinyl artwork treatment, Discover mood filters and session likes, incremental recommendation loading, and the updated Daily Mix presentation. The video resolver/control items listed as incomplete in PATCH-NOTES.md are not claimed as completed. A signed APK and physical-device verification are separate release steps; no signing key is included in this source archive.
+## Project identity and third-party notices
+
+SMIX is an independent project created and maintained by **Abdul Samad**. Third-party components remain separately credited in [NOTICE.md](NOTICE.md) and their applicable license files. SMIX is not presented as affiliated with Google, YouTube, Spotify, or any other third-party service.
+
+## Support
+
+For project questions or bug reports, use the repository's GitHub Issues page. Please include the app version, Android version, device model, and reproducible steps. Do not attach passwords, tokens, signing keys, or private account data.
