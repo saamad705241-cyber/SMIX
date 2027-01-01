@@ -293,6 +293,8 @@ fun Track.trusted(): Boolean {
                         Key(Mark.Instagram, "Instagram", Accent.current) { instagram(d) }
                     }
                     HorizontalDivider(color = Hair)
+                    UpdatePanel(d)
+                    HorizontalDivider(color = Hair)
                     Line("Privacy Policy", Mark.Shield) { policy = "Privacy Policy" }
                     Line("Open source licenses", Mark.Stacks) { d.sheet = DialogType.Licenses }
                     Line("Release notes", Mark.Lyrics) { d.go(Page.Release) }
@@ -316,4 +318,42 @@ fun Track.trusted(): Boolean {
 
 @Composable fun SectionCard(content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).clip(Cut).background(Night.copy(.83f)).padding(vertical = 6.dp), content = content)
+}
+
+
+@Composable private fun UpdatePanel(d: Desk) {
+    val updater = d.updater
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
+        Title("App updates", 20)
+        Spacer(Modifier.height(6.dp))
+        Text(updater.status, color = Muted, style = MaterialTheme.typography.bodyMedium)
+        if (updater.latestVersion != null) {
+            Spacer(Modifier.height(6.dp))
+            Text("Latest version: ${updater.latestVersion}", color = Ink, style = MaterialTheme.typography.labelLarge)
+        }
+        if (updater.downloading) {
+            Spacer(Modifier.height(10.dp))
+            LinearProgressIndicator(progress = { updater.progress / 100f }, modifier = Modifier.fillMaxWidth())
+            Text("${updater.progress}% downloaded", color = Muted, style = MaterialTheme.typography.labelSmall)
+        }
+        if (updater.downloaded) {
+            Spacer(Modifier.height(8.dp))
+            Button(onClick = { updater.install() }, modifier = Modifier.fillMaxWidth()) {
+                Text("Install update")
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        OutlinedButton(
+            onClick = { updater.check(d.viewModelScope, force = true, autoDownload = true) },
+            enabled = !updater.checking && !updater.downloading,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(if (updater.checking) "Checking…" else "Check for updates")
+        }
+        if (updater.changelog.isNotBlank()) {
+            Spacer(Modifier.height(8.dp))
+            Text("What's new", color = Ink, style = MaterialTheme.typography.titleSmall)
+            Text(updater.changelog, color = Muted, style = MaterialTheme.typography.bodySmall)
+        }
+    }
 }
