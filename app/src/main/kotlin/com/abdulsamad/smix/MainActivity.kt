@@ -59,6 +59,7 @@ class Desk(application: Application) :
     AndroidViewModel(application),
     Player.Listener {
     val app = application as Smix
+    val updater = AppUpdater(application)
     val shelf = app.shelf
     val opts = app.options
     val upgrade = opts.on("ready") && !opts.on("tasteSteps23")
@@ -147,6 +148,7 @@ class Desk(application: Application) :
     fun open() {
         if (future != null) return
         connect()
+        updater.check(viewModelScope, autoDownload = true)
         viewModelScope.launch {
             app.station.value = shelf.cached()
             if (connected()) refresh()
