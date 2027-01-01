@@ -1,0 +1,13 @@
+<resources>
+ <string name="app_name">SMIX</string>
+ <color name="space">#161123</color>
+ <style name="Base" parent="android:style/Theme.Material.NoActionBar">
+  <item name="android:windowBackground">@color/space</item>
+  <item name="android:colorAccent">#D5AEFF</item>
+  <item name="android:fontFamily">sans</item>
+  <item name="android:navigationBarColor">@color/space</item>
+ </style>
+ <style name="Opening" parent="Base">
+  <item name="android:windowBackground">@drawable/launch</item>
+ </style>
+</resources>

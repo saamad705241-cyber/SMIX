@@ -1,0 +1,7 @@
+# SMIX 2.3 (versionCode 47) verification checklist
+
+Use JDK 25, Gradle 9.9.4 and Android SDK 37.2. See README for the commands. The The expected certificate fingerprint must be confirmed against the owner’s original release keystore before publishing an update. Do not treat an old fingerprint as verified until checked against the actual signing key.
+
+The debug tests cover ranking, metadata, the idle playback service, local-only data reads, swipe direction, session choices, room code checks, a loopback room message, export data and Compose rendering on Robolectric API 35. The rendering test writes PNGs under app/build/qa with local test artwork. It checks for empty or duplicate frames. It does not test audio, remote services, login, gesture timing or device performance.
+
+Before distribution, install/update from the intended prior SMIX version on a physical phone. Check guest setup, login with your registered accounts, review privacy choices, play content you have permission to use, seek and change tracks, disconnect headphones and test controls with the screen off. Save a download, switch to airplane mode and check the Downloads tab. Verify video by rotating the device and opening PiP. Check preview clipping, Undo, resume and Play all. Join with a second phone on the same Wi-Fi. Test a tablet, foldable, older Android phone and reduced-motion mode. Verify the matching APK with apksigner verify --verbose --print-certs, then compare the source archive in assets/SMIX-Source.zip with the project.

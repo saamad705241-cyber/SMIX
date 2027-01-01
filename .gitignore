@@ -1,0 +1,18 @@
+# Gradle / Android
+.gradle/
+build/
+**/build/
+local.properties
+*.iml
+.idea/
+
+# Signing material and credentials (never commit)
+*.jks
+*.keystore
+*.p12
+.env
+.env.*
+
+# OS/editor
+.DS_Store
+Thumbs.db
