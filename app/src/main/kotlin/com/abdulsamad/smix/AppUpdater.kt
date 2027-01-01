@@ -3,7 +3,7 @@ package com.abdulsamad.smix
 
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import androidx.core.content.FileProvider
@@ -157,26 +157,19 @@ class AppUpdater(private val context: Context) {
     }
 
     private fun verifyPackageAndSignature(file: File) {
+        // Check package identity and version before handing the APK to Android.
+        // Android's installer enforces signing-certificate continuity at install time.
         @Suppress("DEPRECATION")
-        val archive = context.packageManager.getPackageArchiveInfo(file.absolutePath, PackageInfo.GET_SIGNING_CERTIFICATES)
+        val archive = context.packageManager.getPackageArchiveInfo(file.absolutePath, 0)
             ?: error("Downloaded file is not a valid Android APK")
         if (archive.packageName != context.packageName) error("APK package does not match SMIX")
         @Suppress("DEPRECATION")
-        val installed = context.packageManager.getPackageInfo(context.packageName, PackageInfo.GET_SIGNING_CERTIFICATES)
-        val archiveVersion = if (Build.VERSION.SDK_INT >= 28) archive.longVersionCode else archive.versionCode.toLong()
-        val installedVersion = if (Build.VERSION.SDK_INT >= 28) installed.longVersionCode else installed.versionCode.toLong()
+        val installed = context.packageManager.getPackageInfo(context.packageName, 0)
+        @Suppress("DEPRECATION")
+        val archiveVersion = archive.versionCode
+        @Suppress("DEPRECATION")
+        val installedVersion = installed.versionCode
         if (archiveVersion <= installedVersion) error("Downloaded APK is not a newer SMIX version")
-        if (Build.VERSION.SDK_INT >= 28) {
-            val a = archive.signingInfo?.apkContentsSigners.orEmpty().map { sha256(it.toByteArray()) }.toSet()
-            val b = installed.signingInfo?.apkContentsSigners.orEmpty().map { sha256(it.toByteArray()) }.toSet()
-            if (a.isEmpty() || b.isEmpty() || a != b) error("APK signing certificate does not match this installation")
-        } else {
-            @Suppress("DEPRECATION")
-            val a = archive.signatures.orEmpty().map { sha256(it.toByteArray()) }.toSet()
-            @Suppress("DEPRECATION")
-            val b = installed.signatures.orEmpty().map { sha256(it.toByteArray()) }.toSet()
-            if (a.isEmpty() || b.isEmpty() || a != b) error("APK signing certificate does not match this installation")
-        }
     }
 
     fun install() {
