@@ -19,7 +19,10 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import okhttp3.OkHttpClient
 
-fun Track.media(auto: Boolean = false): MediaItem = MediaItem.Builder()
+@JvmOverloads
+fun Track.media(auto: Boolean = false, bounded: Boolean = false, limitMs: Long = 0): MediaItem = MediaItem.Builder().apply {
+    if (limitMs > 0) setClippingConfiguration(MediaItem.ClippingConfiguration.Builder().setEndPositionMs(limitMs).build())
+}
     .setMediaId(id).setUri(Uri.Builder().scheme("smix").authority("listen").appendPath(id).build())
     .setMediaMetadata(
         MediaMetadata.Builder().setTitle(title).setArtist(artist)
@@ -30,6 +33,7 @@ fun Track.media(auto: Boolean = false): MediaItem = MediaItem.Builder()
                     putInt("seconds", seconds)
                     putString("tags", tags)
                     putBoolean("picked", auto)
+                    putBoolean("bounded", bounded)
                 }
             ).build()
     ).build()
@@ -37,6 +41,7 @@ fun Track.media(auto: Boolean = false): MediaItem = MediaItem.Builder()
 fun MediaItem.track() = with(mediaMetadata) {
     Track(mediaId, title?.toString().orEmpty(), artist?.toString().orEmpty(), artworkUri?.toString().orEmpty(), extras?.getInt("seconds") ?: 0, extras?.getString("tags").orEmpty())
 }
+internal fun MediaItem.bounded() = mediaMetadata.extras?.getBoolean("bounded") == true
 fun MediaItem.picked() = mediaMetadata.extras?.getBoolean("picked") == true
 fun Player.items() = List(mediaItemCount) { getMediaItemAt(it) }
 
@@ -57,14 +62,109 @@ class SoundService :
     private var warm: Job? = null
     private var retry: Job? = null
 
+    private val mediaHttp by lazy { OkHttpClient.Builder().connectTimeout(10, TimeUnit.SECONDS).readTimeout(18, TimeUnit.SECONDS).build() }
+    private var overlap: ExoPlayer? = null
+    private var wakeJob: Job? = null
+    private var fallback: android.media.Ringtone? = null
+    private var wakeId: String? = null
+
+    override fun onStartCommand(intent: android.content.Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action != packageName + ".ALARM") return super.onStartCommand(intent, flags, startId)
+        val time = app.options.get("wakeAt").toLongOrNull() ?: 0L
+        val alarm = runCatching { org.json.JSONArray(app.options.get("wakeSong")).track() }.getOrNull()
+        if (alarm == null || time == 0L || kotlin.math.abs(System.currentTimeMillis() - time) > 900000L) {
+            if (!player.playWhenReady) stopSelf(startId)
+            return START_NOT_STICKY
+        }
+        app.options.set("wakeAt", 0)
+        player.stop()
+        player.repeatMode = Player.REPEAT_MODE_OFF
+        player.setMediaItem(alarm.media(bounded = true))
+        wakeId = alarm.id
+        player.prepare()
+        player.play()
+        onUpdateNotification(session, true)
+        wakeJob?.cancel()
+        wakeJob = jobs.launch {
+            delay(9500)
+            if (wakeId == alarm.id && !player.isPlaying) {
+                player.pause()
+                fallback = runCatching { android.media.RingtoneManager.getRingtone(this@SoundService, android.provider.Settings.System.DEFAULT_ALARM_ALERT_URI)?.also { it.play() } }.getOrNull()
+                delay(24000)
+                fallback?.stop()
+                fallback = null
+            }
+            wakeId = null
+        }
+        return START_NOT_STICKY
+    }
+
+    // Keep the session player as the only owner of audio focus. Discard stale
+    // overlap on seek, pause, route loss or a replacement queue.
+    private suspend fun mix() {
+        while (currentCoroutineContext().isActive) {
+            delay(350)
+            if (!player.isPlaying || !app.options.on("blend") || app.following || player.repeatMode == Player.REPEAT_MODE_ONE || player.playbackParameters.speed != 1f) continue
+            val out = player.currentMediaItem ?: continue
+            val index = player.currentMediaItemIndex
+            val next = player.nextMediaItemIndex
+            if (out.bounded() || next < 0 || next == index || player.duration < 15000 || player.duration - player.currentPosition !in 3300L..7500L) continue
+            val incoming = player.getMediaItemAt(next)
+            if (incoming.bounded() || incoming.mediaId in app.options.hiddenIds() || (!app.net.status.value && !app.vault.has(incoming.mediaId))) continue
+            val second = ExoPlayer.Builder(this).setMediaSourceFactory(ProgressiveMediaSource.Factory(DataSource.Factory { SongData(app, mediaHttp) })).build()
+            overlap = second
+            val volume = player.volume
+            try {
+                second.volume = 0f
+                second.setMediaItem(incoming)
+                second.prepare()
+                fun valid() = player.isPlaying && player.currentMediaItemIndex == index && player.currentMediaItem == out && player.nextMediaItemIndex == next && player.getMediaItemAt(next) == incoming && second.playerError == null && app.options.on("blend") && !app.following && player.playbackParameters.speed == 1f
+                while (valid() && player.duration - player.currentPosition in 3001L..7600L)delay(50)
+                if (!valid() || second.playbackState != Player.STATE_READY || player.duration - player.currentPosition !in 2430L..3000L) continue
+                second.play()
+                withTimeoutOrNull(300) { while (valid() && !second.isPlaying)delay(12) }
+                val window = player.duration - player.currentPosition
+                if (window < 1900L || !second.isPlaying) continue
+                var left = window
+                while (valid() && second.isPlaying && left in 340L..window) {
+                    val f = ((window - left).toFloat() / (window - 340)).coerceIn(0f, 1f)
+                    player.volume = volume * (1f - f)
+                    second.volume = volume * f
+                    delay(26)
+                    left = player.duration - player.currentPosition
+                }
+                if (valid() && second.isPlaying && left in 1..340L) {
+                    player.volume = 0f
+                    second.volume = volume
+                    player.seekTo(next, second.currentPosition + 65)
+                    withTimeoutOrNull(750) { while (!player.isPlaying && player.playWhenReady && player.currentMediaItem == incoming)delay(15) }
+                    if (player.isPlaying && player.currentMediaItem == incoming) {
+                        for (i in 1..6) {
+                            if (!player.isPlaying || player.currentMediaItem != incoming) break
+                            player.volume = volume * i / 6
+                            second.volume = volume * (6 - i) / 6
+                            delay(13)
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                currentCoroutineContext().ensureActive()
+            } finally {
+                second.release()
+                overlap = null
+                player.volume = volume
+            }
+        }
+    }
     override fun onCreate() {
         super.onCreate()
-        val http = OkHttpClient.Builder().connectTimeout(10, TimeUnit.SECONDS).readTimeout(18, TimeUnit.SECONDS).build()
+        val http = mediaHttp
         val factory = ProgressiveMediaSource.Factory(DataSource.Factory { SongData(app, http) })
         player = ExoPlayer.Builder(this).setMediaSourceFactory(factory)
             .setAudioAttributes(AudioAttributes.DEFAULT, true)
             .setHandleAudioBecomingNoisy(app.options.on("pause", true)).setWakeMode(C.WAKE_MODE_NETWORK).build()
         player.addListener(this)
+        jobs.launch { mix() }
         app.options.prefs.registerOnSharedPreferenceChangeListener(prefsChanged)
         getSystemService(android.media.AudioManager::class.java).registerAudioDeviceCallback(outputs, android.os.Handler(mainLooper))
         jobs.launch {
@@ -148,8 +248,22 @@ class SoundService :
     override fun onAudioSessionIdChanged(audioSessionId: Int) {
         (application as Smix).sessionId = audioSessionId
     }
-    override fun onIsPlayingChanged(isPlaying: Boolean) = checkpoint(isPlaying)
+    override fun onIsPlayingChanged(isPlaying: Boolean) {
+        if (!isPlaying) overlap?.pause()
+        if (isPlaying) {
+            wakeId = null
+            fallback?.stop()
+            fallback = null
+        }
+        checkpoint(isPlaying)
+    }
     override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+        if (wakeId != null && wakeId != mediaItem?.mediaId) {
+            wakeId = null
+            wakeJob?.cancel()
+            fallback?.stop()
+            fallback = null
+        }
         checkpoint(player.isPlaying)
         save(reason == Player.MEDIA_ITEM_TRANSITION_REASON_SEEK || reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED)
         song = mediaItem?.track()
@@ -192,6 +306,7 @@ class SoundService :
         }
     }
     private fun replenish() {
+        if (player.currentMediaItem?.bounded() == true) return
         if (app.following) return
         if (!app.net.status.value) return
         val seed = player.currentMediaItem?.track() ?: return
@@ -206,16 +321,17 @@ class SoundService :
                 ensureActive()
                 emptyList()
             }
-            if (app.following) return@launch
+            if (app.following || player.currentMediaItem?.bounded() == true) return@launch
             val profile = app.shelf.data.value
             val queue = player.items().map { it.track() }
+            val hidden = app.options.hiddenIds()
             val used = if (app.options.on("avoid", true)) queue.map { it.key }.toSet() else emptySet()
-            val candidates = contextualPool(seed, related + app.station.value).filterNot { it.key in used }
+            val candidates = contextualPool(seed, related + app.station.value).filterNot { it.key in used || it.id in hidden }
             val playerIndex = player.currentMediaItemIndex
             val next = withContext(Dispatchers.Default) {
                 Taste.rank(candidates, profile, seed, (if (app.options.on("avoid", true)) queue else queue.drop(playerIndex)).map { it.id }.toSet(), .38f, 5, choices = app.options.choices(), continuation = true)
             }
-            if (!app.shelf.data.value.smart || player.currentMediaItem?.mediaId != seed.id) return@launch
+            if (player.currentMediaItem?.bounded() == true || !app.shelf.data.value.smart || player.currentMediaItem?.mediaId != seed.id) return@launch
             val existing = player.items().drop(if (app.options.on("avoid", true)) 0 else player.currentMediaItemIndex).map { it.mediaId }.toSet()
             val add = next.filterNot { it.id in existing }
             app.mixError.value = add.isEmpty()
@@ -272,6 +388,9 @@ class SoundService :
         }
     }
     override fun onDestroy() {
+        fallback?.stop()
+        fallback = null
+        jobs.cancel()
         getSystemService(android.media.AudioManager::class.java).unregisterAudioDeviceCallback(outputs)
         app.options.prefs.unregisterOnSharedPreferenceChangeListener(prefsChanged)
         jobs.cancel()

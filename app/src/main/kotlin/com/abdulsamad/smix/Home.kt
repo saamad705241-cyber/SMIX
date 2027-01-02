@@ -124,16 +124,19 @@ import kotlinx.coroutines.*
     val greeting by produceState("") {
         while (isActive) {
             value = when (java.util.Calendar.getInstance().get(11)) {
-                in 5..11 -> "Good morning"
+                in 4..6 -> "First light"
+                in 7..11 -> "Good morning"
                 in 12..17 -> "Good afternoon"
-                else -> "Good evening"
+                in 18..21 -> "Good evening"
+                else -> "Late night"
             }
             delay(30000)
         }
     }
-    val recent = if (lib.learn) lib.recent.take(8) else emptyList()
+    val hidden = d.opts.hiddenIds()
+    val recent = remember(lib, hidden) { if (lib.learn) lib.recent.filterNot { it.id in hidden }.take(8) else emptyList() }
     val source = recent.firstOrNull()
-    val plan = remember(picks, source, lib.searches, lib.learn) {
+    val plan = remember(picks, source, lib.searches, lib.learn, greeting, lib.events.take(5)) {
         buildList {
             picks.filter { it in languages + genres }.forEach { add(it to "$it songs") }
             val fav = picks.filter { it !in languages + genres + moods }
@@ -142,7 +145,8 @@ import kotlinx.coroutines.*
             selected.forEach { add("$it mix" to "$it songs") }
             if (source != null) add("Because you played " + source.title to "@" + source.id)
             add("New releases" to "new songs this week")
-            add("Trending" to "#charts")
+            val period = timeMix(greeting)
+            add(period.first to (picks.firstOrNull { it in languages }.orEmpty() + " " + period.second + " songs"))
             if (lib.learn) lib.searches.take(3).forEach { add("More like " + it to it) }
             val topics = (picks.filter { it in languages }.ifEmpty { listOf("Hindi", "English") } + languages).distinct()
             for (m in moods)for (l in topics)add("$l · $m" to "$l $m songs")
@@ -173,7 +177,7 @@ import kotlinx.coroutines.*
                             withTimeoutOrNull(11000) {
                                 when {
                                     q.startsWith("@") -> d.app.source.neighbors(q.drop(1))
-                                    q == "#charts" -> d.app.source.trending()
+                                    q == "#charts" -> d.app.source.indiaWeekly()
                                     else -> d.app.source.search(q).tracks
                                 }
                             }.orEmpty()
@@ -192,14 +196,14 @@ import kotlinx.coroutines.*
         loaded = limit
     }
     val pool = plan.take(limit).flatMap { rows[it.first].orEmpty() }
-    val data by produceState(emptyList<Track>(), feed, lib, picks, pool) {
-        value = withContext(Dispatchers.Default) { Taste.rank(feed + pool + if (lib.learn) lib.hearts.take(45) else emptyList(), lib, excluded = recent.map { it.id }.toSet(), limit = 12, choices = picks) }
+    val data by produceState(emptyList<Track>(), feed, lib, picks, pool, hidden) {
+        value = withContext(Dispatchers.Default) { Taste.rank((feed + pool + if (lib.learn) lib.hearts.take(45) else emptyList()).filterNot { it.id in hidden }, lib, excluded = recent.map { it.id }.toSet(), limit = 12, choices = picks) }
     }
-    val sections = remember(data, plan, pool, recent, limit) {
+    val sections = remember(data, plan, pool, recent, limit, hidden) {
         val ids = (recent + data).map { it.id }.toMutableSet()
         val keys = (recent + data).map { it.key }.toMutableSet()
         plan.take(limit).mapNotNull { (label, _) ->
-            val songs = rows[label].orEmpty().filter { it.id !in ids && it.key !in keys }.distinctBy { it.key }.take(8)
+            val songs = rows[label].orEmpty().filterNot { it.id in hidden }.filter { it.id !in ids && it.key !in keys }.distinctBy { it.key }.take(8)
             ids += songs.map { it.id }
             keys += songs.map { it.key }
             if (songs.isEmpty()) null else label to songs
@@ -218,12 +222,14 @@ import kotlinx.coroutines.*
         LazyColumn(Modifier.weight(1f), state = scroll, contentPadding = PaddingValues(bottom = overlaySpace(d))) {
             if (!online) {
                 item { Offline(d) }
+                item { StudioEntry(d) }
                 if (files.isNotEmpty()) {
                     item { Subhead("On this device", "See all", d::downloadPage) }
                     items(files) { SongRow(it, onClick = { d.play(it, files) }) }
                 }
             } else {
-                item { Title(ui(greeting), 31, Modifier.padding(start = 16.dp, top = 6.dp, bottom = 12.dp)) }
+                item { Sunrise(d, greeting, recent) }
+                item { StudioEntry(d) }
                 if (d.frontError) {
                     item { AlertLine("Couldn’t refresh music", "Retry", d::refresh) }
                 }
@@ -233,18 +239,14 @@ import kotlinx.coroutines.*
                     if (data.isNotEmpty()) {
                         item {
                             Appear(0) {
-                                val batch = data.take(12)
-                                val day = System.currentTimeMillis() / 86_400_000L
-                                val mixStart = (day % batch.size.coerceAtLeast(1)).toInt()
-                                val mixTrack = batch[mixStart]
-                                Box(Modifier.fillMaxWidth().padding(horizontal = 14.dp).height(166.dp).clip(Album).clickable { d.play(mixTrack, batch) }) {
-                                    Art(mixTrack, Modifier.matchParentSize().graphicsLayer { if (!simple && scroll.firstVisibleItemIndex == 1) translationY = scroll.firstVisibleItemScrollOffset * .23f }, Album, 900)
-                                    Box(Modifier.matchParentSize().background(Brush.horizontalGradient(listOf(Ink.copy(.82f), Ink.copy(.18f), Color.Transparent))))
+                                val batch = remember(greeting, data) { data.sortedByDescending { timeMix(greeting).second in traits(it) }.take(12) }
+                                Box(Modifier.fillMaxWidth().padding(horizontal = 14.dp).height(166.dp).clip(Album).clickable { d.play(batch.first(), batch, from = timeMix(greeting).first) }) {
+                                    DailySleeves(batch)
                                     Column(Modifier.padding(17.dp).align(Alignment.CenterStart)) {
                                         Text(ui("Made for you"), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                                        Title(if (greeting == "Good evening") "After Hours" else "Daily Mix", 28)
+                                        Title(timeMix(greeting).first, 28)
                                         Spacer(Modifier.height(12.dp))
-                                        Key(Mark.Play, "Play mix", Ink, Accent.current) { d.play(mixTrack, batch) }
+                                        Key(Mark.Play, "Play mix", Ink, Accent.current) { d.play(batch.first(), batch, from = timeMix(greeting).first) }
                                     }
                                 }
                             }
@@ -252,10 +254,10 @@ import kotlinx.coroutines.*
                     }
                     item {
                         Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp).fillMaxWidth().flight("discover").background(Glass, Album).clip(Album).clickable { d.go(Page.Discover) }.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Glyph(Mark.Wave, Accent.current, 30.dp)
+                            Fan(data.ifEmpty { feed })
                             Column(Modifier.weight(1f).padding(horizontal = 13.dp)) {
                                 Title(ui("Discover"), 19)
-                                
+                                Small("Swipe to find your sound")
                             }
                             Glyph(Mark.Forward, Accent.current)
                         }
@@ -264,9 +266,9 @@ import kotlinx.coroutines.*
                     fun LazyListScope.section(label: String, songs: List<Track>) {
                         if (songs.isEmpty()) return
                         item { Subhead(label, "See all") { d.browse(label, songs) } }
-                        item { Rail(songs) { d.play(it) } }
+                        item { Rail(songs) { d.play(it, songs, from = label) } }
                     }
-                    section("Continue listening", recent)
+                    section("Continue listening", recent.filterNot { it.id == (d.now ?: recent.firstOrNull())?.id && !d.running })
                     section("Made for you", data)
                     if (top.isNotEmpty()) {
                         item { Subhead("Top artists") }
@@ -302,6 +304,51 @@ import kotlinx.coroutines.*
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable private fun DailySleeves(batch: List<Track>) {
+    fun date(): Int = java.util.Calendar.getInstance().run { get(java.util.Calendar.YEAR) * 366 + get(java.util.Calendar.DAY_OF_YEAR) }
+    val day by produceState(date()) {
+        while (true) {
+            delay(30000)
+            value = date()
+        }
+    }
+    val order = remember(day, batch) { List(minOf(3, batch.size)) { batch[(day + it) % batch.size] } }
+    val mood = remember(batch) { batch.flatMap { traits(it) }.filter { it in moods }.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key }
+    val tone = when (mood) {
+        "Romance" -> Color(0xffa74774)
+        "Party", "Workout" -> Color(0xffce543e)
+        "Chill", "Focus" -> Color(0xff187b86)
+        else -> Color.hsv(((day * 37 + batch.first().key.hashCode()) and 0xffff) % 360f, .56f, .56f)
+    }
+    Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Ink, tone))), contentAlignment = Alignment.CenterEnd) {
+        order.asReversed().forEachIndexed { i, t ->
+            Art(t, Modifier.offset(x = ((-74 + 41 * i).dp), y = ((-5 + 9 * i).dp)).size(132.dp).rotate(-18f + i * 16f).shadow(8.dp, Album), Album, 348)
+        }
+        Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Ink.copy(.86f), Ink.copy(.58f), Color.Transparent))))
+    }
+}
+
+@Composable private fun Fan(songs: List<Track>) {
+    val simple = Simple.current
+    val sway = if (simple) remember { mutableFloatStateOf(0f) } else rememberInfiniteTransition(label = "fan").animateFloat(-1f, 1f, infiniteRepeatable(tween(2800), RepeatMode.Reverse), label = "sway")
+    Box(Modifier.size(76.dp, 56.dp), contentAlignment = Alignment.Center) {
+        if (songs.isEmpty()) Glyph(Mark.Wave, Accent.current, 30.dp)
+        listOf(-1, 1, 0).forEachIndexed { i, side ->
+            songs.getOrNull(i)?.let { t ->
+                Art(
+                    t,
+                    Modifier.size(41.dp).graphicsLayer {
+                        rotationZ = side * 19f + sway.value * 4
+                        translationX = (side * 15).dp.toPx()
+                        translationY = (kotlin.math.abs(side) * 4 + sway.value * side * 2).dp.toPx()
+                    }.shadow(3.dp, RoundedCornerShape(8.dp)),
+                    RoundedCornerShape(8.dp)
+                )
             }
         }
     }

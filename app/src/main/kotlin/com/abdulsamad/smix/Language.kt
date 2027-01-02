@@ -34,4 +34,4 @@ private val hindi = mapOf(
     "Bring your library into SMIX." to "अपनी लाइब्रेरी SMIX में लाएँ।", "Sign in directly with your provider." to "अपने खाते की सेवा पर सीधे साइन इन करें।"
 )
 
-@Composable fun ui(label: String): String = label
+@Composable fun ui(label: String): String = if (LocalDesk.current.opts.get("language") == "हिन्दी") hindi[label] ?: label else label

@@ -119,6 +119,14 @@ internal fun instagram(d: Desk) {
     }
     Column(Modifier.fillMaxSize()) {
         Top("Your library") {
+            Key(Mark.Share, "Weekly share card") {
+                val songs = weekRecap(lib, System.currentTimeMillis())
+                if (songs.isEmpty()) d.info = "No history in the last seven days" else shareCard(d, "My week in music", songs.size.toString() + " different songs", songs.take(5).mapIndexed { i, t -> (i + 1).toString() + ". " + t.title.take(34) }.joinToString("\n"))
+            }
+            Key(Mark.Roop, "Music studio") {
+                d.studio = ""
+                d.go(Page.Studio)
+            }
             Key(Mark.Plus, "Create playlist") {
                 if (d.queue.isNotEmpty()) {
                     d.save(d.queue.map { it.track() })
@@ -131,9 +139,8 @@ internal fun instagram(d: Desk) {
         }
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 9.dp)) {
             listOf("Liked", "Playlists", "History", "Downloads").forEachIndexed { i, label ->
-                Column(Modifier.clickable(role = Role.Tab) { d.libraryTab = i }.semantics { selected = tab == i }.height(48.dp).width(IntrinsicSize.Max), verticalArrangement = Arrangement.Center) {
-                    Text(ui(label), Modifier.padding(horizontal = 9.dp, vertical = 8.dp), color = if (tab == i) Accent.current else Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                    Spacer(Modifier.fillMaxWidth().height(2.dp).background(if (tab == i) Accent.current else Color.Transparent))
+                Column(Modifier.padding(horizontal = 3.dp).clip(CircleShape).background(if (tab == i) Accent.current else Night).clickable(role = Role.Tab) { d.libraryTab = i }.semantics { selected = tab == i }.height(48.dp).width(IntrinsicSize.Max), verticalArrangement = Arrangement.Center) {
+                    Text(ui(label), Modifier.padding(horizontal = 14.dp, vertical = 10.dp), color = if (tab == i) Ink else Paper, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 }
             }
         }
@@ -242,7 +249,7 @@ internal fun instagram(d: Desk) {
         DialogType.RemoveTrail -> return
 
         DialogType.Clear -> Confirm("Clear history?", "This removes listens, skips and searches. Liked songs and saved sets stay.") {
-            d.shelf.edit { it.copy(events = emptyList(), searches = emptyList()) }
+            d.shelf.edit { it.copy(events = emptyList(), searches = emptyList(), stamps = emptyList()) }
             d.search("")
         }
 
@@ -256,7 +263,7 @@ internal fun instagram(d: Desk) {
             ModalBottomSheet(onDismissRequest = ::close, containerColor = Night) {
                 Subhead("GNU GPL v3")
                 Line("Export bundled source", Mark.Code, click = exporter(d, true))
-                Text("SMIX · Created, developed and maintained by Abdul Samad\n\nThird-party components and required notices:\nMeld · Francesco Grazioso\nMetrolist · Mo Agamy & contributors\nInnerTubeX · MetrolistGroup and contributors\nGPL-3.0\n\nThese acknowledgements identify upstream components and license obligations; SMIX is independently branded and maintained by Abdul Samad.\nCopyright (C) 2027 Abdul Samad" + "\n\n" + license, Modifier.padding(horizontal = 20.dp).weight(1f, false).verticalScroll(rememberScrollState()))
+                Text("Meld · Francesco Grazioso\nMetrolist · Mo Agamy & contributors\nInnerTubeX · MetrolistGroup and contributors\nGPL-3.0\n\nSMIX is a modified version of Meld.\nModified 1 January 2027\nCopyright (C) 2026 Abdul Samad" + "\n\n" + license, Modifier.padding(horizontal = 20.dp).weight(1f, false).verticalScroll(rememberScrollState()))
                 TextButton(onClick = ::close) { Text("Close") }
             }
         }
@@ -348,6 +355,28 @@ internal fun instagram(d: Desk) {
                             d.around(t)
                         }
                         Line("Save to playlist", Mark.Save) { d.save(listOf(t)) }
+                        Line("Preview", Mark.Headset) {
+                            close()
+                            d.preview = t
+                        }
+                        Line("Song alarm", Mark.Bell) {
+                            close()
+                            d.alarm = t
+                        }
+                        if (d.now?.id == t.id) {
+                            Line(routes[5], Mark.Wave) {
+                                close()
+                                d.excerpt = t
+                            }
+                        }
+                        Line(routes[4], Mark.Share) {
+                            close()
+                            d.letter = t
+                        }
+                        Line("Never play this again", Mark.Cross) {
+                            close()
+                            d.choose("Hide this song?", listOf("Cancel", "Hide song"), "Cancel") { if (it == "Hide song") hideSong(d, t) }
+                        }
                         Line("Share song", Mark.Share) {
                             share(d, t)
                             close()

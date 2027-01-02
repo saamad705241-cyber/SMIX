@@ -43,13 +43,13 @@ import coil3.toBitmap
 import kotlin.math.*
 import kotlinx.coroutines.*
 
-val Ink = Color(0xff0b0810)
-val Night = Color(0xff1f1929)
-val Glass = Color(0xff2c2337)
+val Ink = Color(0xff0b101a)
+val Night = Color(0xff171e2b)
+val Glass = Color(0xff222b39)
 val Paper = Color(0xfffdfaff)
 val Muted = Color(0xffcbc3d3)
-val Gold = Color(0xffd5aeff)
-val Iris = Color(0xffddbeff)
+val Gold = Color(0xffa4f5db)
+val Iris = Color(0xffb4bfff)
 val Hair = Color.White.copy(alpha = .11f)
 val Accent = staticCompositionLocalOf { Gold }
 val Simple = staticCompositionLocalOf { false }

@@ -1,4 +1,4 @@
-# SMIX 2.3 for Android
+# SMIX 2.4.0 for Android
 
 Copyright (C) 2026 Abdul Samad. Released under GNU GPL version 3. See LICENSE. This program comes without warranty.
 
@@ -8,11 +8,11 @@ The shared music source is [InnerTubeX](https://github.com/MetrolistGroup/innert
 
 The original LICENSE remains byte-for-byte intact. The app includes the GPL and InnerTubeX license in assets. Gradle wrapper scripts and wrapper JAR retain their original notices. AndroidX, Jetpack Compose, Media3, Kotlin, kotlinx.coroutines, Ktor, OkHttp and Coil are external libraries under their respective upstream licenses. The Instagram camera identifies the external service and does not imply affiliation.
 
-Give recipients of SMIX-2.3.apk the matching SMIX-2.3-Source.zip. Keep the signing key and all passwords private.
+Give recipients of SMIX-2.4.0.apk the matching SMIX-2.4.0-Source.zip. Keep the signing key and all passwords private.
 
-On 1 January 2027 Abdul Samad modified the Android screens, onboarding, music source integration, offline storage, player and local networking for SMIX 2.2.0. The onboarding and mood illustrations were created for SMIX from the owner's supplied design direction. Google Play services authentication is used for optional YouTube authorization. Spotify, Instagram, YouTube and Android are marks of their respective owners. No affiliation is implied.
+On 1 January 2027 Abdul Samad modified the Android screens, onboarding, music source integration, offline storage, player and local networking for SMIX 2.3.0. The onboarding and mood illustrations were created for SMIX from the owner's supplied design direction. Google Play services authentication is used for optional YouTube authorization. Spotify, Instagram, YouTube and Android are marks of their respective owners. No affiliation is implied.
 
-SMIX 2.3 was modified on 1 January 2027 by Abdul Samad. Changes cover video matching, taste setup, local ranking, Home, Search, album colors, navigation and settings.
+SMIX 2.4.0 was modified on 1 January 2027 by Abdul Samad. Changes cover video matching, taste setup, local ranking, Home, Search, album colors, navigation and settings.
+Counterpart.kt adapts MusicVideoCounterpart.kt from Meld by Francesco Grazioso and contributors (GPL-3.0). Modified 1 January 2027 by Abdul Samad.
 
-
-Project identity: SMIX is created, developed and maintained by Abdul Samad. The third-party acknowledgements above are retained to comply with applicable upstream licenses and do not describe the SMIX project owner.
+SMIX 2.5.0: Android audio player, visual design and local journeys modified by Abdul Samad on 2 January 2027. Copyright (C) 2026 Abdul Samad.

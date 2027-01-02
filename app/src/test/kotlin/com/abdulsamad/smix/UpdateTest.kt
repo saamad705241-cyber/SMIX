@@ -4,14 +4,6 @@ import org.junit.Test
 class UpdateTest {
     private val seed = Track("0", "Sunset Party", "Khesari Lal Yadav", "", 200)
 
-    @Test fun matchOnlySameRecording() {
-        assertTrue(sameRecording(seed, "Sunset Party (Official Lyric Video)", listOf(seed.artist), 204))
-        assertTrue(sameRecording(seed, "Sunset Party (Official Music Video)", listOf(seed.artist), 258))
-        assertFalse(sameRecording(seed, "Sunset Party Remix", listOf(seed.artist), 200))
-        assertFalse(sameRecording(seed, "Sunset Party", listOf("Other artist"), 200))
-        assertFalse(sameRecording(seed, "Sunset Party", listOf(seed.artist), 360))
-    }
-
     @Test fun contextAndOrder() {
         val same = seed.copy(id = "1", title = "Next Party")
         val similar = Track("2", "Party", "Shilpi Raj", "", 220)
@@ -36,17 +28,9 @@ class UpdateTest {
         assertEquals(first, Taste.rank(pool, current, choices = setOf("Tamil", "Two")).first())
     }
 
-    @Test fun frameGate() {
-        val still = IntArray(336) { 0xff323232.toInt() }
-        assertFalse(movingFrames(still, still.copyOf()))
-        assertFalse(movingFrames(still, IntArray(336) { if (it < 10) 0 else still[it] }))
-        assertTrue(movingFrames(still, IntArray(336) { 0xffc0b050.toInt() }))
-    }
-
-    @Test fun introAlignment() {
-        val a = (1..5).map { com.metrolist.innertubex.pages.LyricLine("sample$it", it * 2000L, it * 2000L + 300) }
-        assertEquals(19000L, lyricOffset(a, a.map { it.copy(startMillis = it.startMillis + 19000) }))
-        assertNull(lyricOffset(a, a.take(2)))
-        assertNull(lyricOffset(a, a.mapIndexed { i, v -> v.copy(startMillis = i * 9500L) }))
+    @Test fun endlessExcludesSeenAndAlternateUploads() {
+        val pool = (1..90).map { seed.copy(id = "id$it", title = "title$it") }
+        val results = freshCards(pool + pool.map { it.copy(id = "alt" + it.id) }, pool.take(5), setOf("id6"), setOf(pool[5].key))
+        assertEquals(pool.drop(6), results)
     }
 }

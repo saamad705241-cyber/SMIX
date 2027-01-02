@@ -280,7 +280,7 @@ import kotlinx.coroutines.*
         }
     }
     if (content) {
-        Line("App language", Mark.Globe, p.get("language", "English")) { select("language", "App language", listOf("English")) }
+        Line("App language", Mark.Globe, p.get("language", "English")) { select("language", "App language", listOf("English", "हिन्दी")) }
         Line("Music region", Mark.Globe, p.get("region", "India")) { select("region", "Music region", regions.keys.toList()) }
     }
     if (!lyrics) return
@@ -307,7 +307,8 @@ fun devices(d: Desk) = d.external(Intent(android.provider.Settings.ACTION_CAST_S
             Subhead(name)
             if (name.startsWith("Privacy")) {
                 Hint("Your likes, playlists, downloads, recent searches and listening decisions stay in private app storage. You can pause learning or clear your history in Settings.")
-                Hint("Search, covers and streaming contact the music provider. Account linking lets the selected provider share your requested library items. SMIX does not collect passwords or send crash reports to third parties.")
+                Hint("Search, covers and streaming contact the music provider. Account linking lets the selected provider share your requested library items. SMIX does not collect passwords or send crash reports.")
+                Hint("SMIX contacts GitHub for public release information at most once a day on startup, or when you check manually. APK downloads start only if you tap Update.")
                 Hint("Listening rooms share track metadata, playback state and your room alias with participants on the local network. Only share a room code with people you trust.")
             } else {
                 Hint("Use music and offline copies only when you have permission. Your music provider’s terms apply. SMIX is independent, supplied without warranty and licensed under GPL-3.0. See About SMIX for the license and source.")

@@ -67,12 +67,32 @@ fun direction(x: Float, y: Float, threshold: Float): Verdict? = when {
     x < -threshold -> Verdict.Skip
     else -> null
 }
+internal fun freshCards(ranked: List<Track>, deck: List<Track>, seen: Set<String>, titles: Set<String>): List<Track> {
+    val ids = deck.mapTo(mutableSetOf()) { it.id }
+    val keys = deck.mapTo(mutableSetOf()) { it.key }
+    return ranked.filter { it.id !in seen && it.key !in titles && ids.add(it.id) && keys.add(it.key) }
+}
 internal class Round(val d: Desk) {
     val resume = d.running
     val original = d.now?.id
     val decided = mutableStateListOf<Pair<Track, Verdict>>()
     val queued = mutableListOf<Track>()
     val seen = mutableSetOf<String>()
+    val titles = mutableSetOf<String>()
+    val deck = mutableStateListOf<Track>()
+    var mood by mutableStateOf("For you")
+    val pages = mutableMapOf<String, com.metrolist.innertubex.pages.PageContinuation>()
+    var page = 0
+    fun rememberSong(t: Track) {
+        seen += t.id
+        titles += t.key
+    }
+    fun undo() {
+        if (decided.isEmpty()) return
+        val previous = decided.removeAt(decided.lastIndex).first
+        deck.firstOrNull()?.let(::rememberSong)
+        deck.add(0, previous)
+    }
     var finished = false
     var preview: ExoPlayer? = null
     fun commit() {
@@ -102,19 +122,19 @@ internal class Round(val d: Desk) {
     val online by d.app.net.status.collectAsStateWithLifecycle()
     val active = d.page == Page.Discover
     var batch by remember { mutableIntStateOf(0) }
-    var list by remember { mutableStateOf(emptyList<Track>()) }
+    val list = session.deck
+    var showLikes by rememberSaveable { mutableStateOf(false) }
+    val liked by remember(session) { derivedStateOf { session.decided.filter { it.second == Verdict.Like }.map { it.first } } }
+    BackHandler(showLikes) { showLikes = false }
     var loading by remember { mutableStateOf(true) }
     val answers = session.decided
-    val i = answers.size
-    val current = list.getOrNull(i)
+    val current = list.firstOrNull()
     val simple = Simple.current
     val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     val h = LocalHapticFeedback.current
     var attempt by remember { mutableIntStateOf(0) }
     var failed by remember { mutableStateOf(false) }
     var replay by remember { mutableStateOf(false) }
-    var showLiked by remember { mutableStateOf(false) }
-    var mood by remember { mutableStateOf("For you") }
     var progress by remember { mutableFloatStateOf(0f) }
     DisposableEffect(session) {
         d.discovery = session
@@ -127,59 +147,65 @@ internal class Round(val d: Desk) {
         }
     }
     LaunchedEffect(active) { if (!active) session.finish() }
-    LaunchedEffect(batch, online, mood) {
-        if (!online || !active) return@LaunchedEffect
+    val needsMore = list.size < 7
+    val empty = list.isEmpty()
+    LaunchedEffect(batch, online, session.mood, needsMore, active, empty) {
+        if (!active || !online || !needsMore) return@LaunchedEffect
+        val mood = session.mood
         loading = true
-        val lib = d.shelf.data.value
-        val seed = (lib.hearts + lib.recent).filter { lib.learn }.shuffled().firstOrNull() ?: d.now
-        val candidates = d.app.station.value.toMutableList()
-        if (!d.testing) {
-            try {
-                withTimeoutOrNull(7500) {
-                    if (mood != "For you") {
-                        candidates.addAll(0, d.app.source.search("$mood music", kind = "Songs").tracks)
-                    } else if (seed != null) {
-                        candidates.addAll(0, d.app.source.neighbors(seed.id))
-                    } else if (candidates.isEmpty()) {
-                        candidates += d.app.source.front()
+        var tries = 0
+        while (list.size < 10 && tries++ < 4) {
+            val base = d.shelf.data.value
+            val signals = answers.takeLast(36).asReversed().filter { it.second != Verdict.Queue }.map { Listen(it.first, System.currentTimeMillis(), it.second == Verdict.Skip) }
+            val lib = base.copy(events = signals + base.events, hearts = liked.takeLast(24) + base.hearts)
+            val seed = liked.lastOrNull() ?: d.now ?: if (lib.learn) lib.recent.firstOrNull() else null
+            val page = session.page++
+            val pool = mutableListOf<Track>()
+            if (mood == "For you" || d.testing) pool += d.app.station.value
+            if (!d.testing) {
+                val choice = d.opts.choices().filter { it in languages + genres }
+                val topics = (choice + languages + genres).distinct()
+                val topic = topics[page % topics.size]
+                val query = if (mood == "For you") "$topic ${moods[(page / topics.size) % moods.size]} songs" else "$mood $topic songs"
+                val results = async {
+                    try {
+                        withTimeoutOrNull(7000) {
+                            val result = d.app.source.search(query, session.pages[query])
+                            result.tail?.let { session.pages[query] = it } ?: session.pages.remove(query)
+                            result.tracks
+                        }.orEmpty()
+                    } catch (e: Exception) {
+                        ensureActive()
+                        emptyList()
                     }
                 }
-            } catch (e: Exception) {
-                ensureActive()
-            }
-            if (candidates.distinctBy { it.id }.count { it.id !in session.seen } < 11) {
-                try {
-                    val alternate = candidates.shuffled().firstOrNull { it.id !in session.seen } ?: seed
-                    if (alternate != null) candidates += d.app.source.neighbors(alternate.id)
-                    if (candidates.distinctBy { it.id }.count { it.id !in session.seen } < 8) {
-                        candidates += d.app.source.trending()
+                if (mood == "For you") {
+                    val anchor = if (page % 2 == 0) seed else (liked.takeLast(6) + d.app.station.value).randomOrNull()
+                    if (anchor != null) {
+                        try {
+                            pool += withTimeoutOrNull(6000) { d.app.source.neighbors(anchor.id) }.orEmpty()
+                        } catch (e: Exception) {
+                            ensureActive()
+                        }
                     }
-                } catch (e: Exception) {
-                    ensureActive()
                 }
+                pool += results.await()
             }
+            ensureActive()
+            val excluded = d.opts.hiddenIds()+session.seen + list.map { it.id } + setOfNotNull(session.original)
+            val keys = list.map { it.key }.toSet() + setOfNotNull(d.now?.key)
+            val choices = d.opts.choices()
+            val ranked = withContext(Dispatchers.Default) { Taste.rank(pool.shuffled(), lib, seed, excluded, .53f, 32, choices = choices) }
+            list.addAll(freshCards(ranked, list, session.seen, session.titles + keys))
+            if (d.testing) break
         }
-        val exclude = session.seen + answers.map { it.first.id } + list.map { it.id } + setOfNotNull(session.original)
-        val ranked = Taste.rank(candidates.shuffled(), lib, seed, exclude, .53f, 45, choices = d.opts.choices())
-        val known = if (lib.learn) (lib.hearts + lib.recent).map { it.lead }.toSet() else emptySet()
-        val fresh = ranked.filter { it.lead !in known }.distinctBy { it.lead }.take(3)
-        val deck = ranked.filterNot { it in fresh }.toMutableList()
-        fresh.forEachIndexed { n, t -> deck.add(min(deck.size, 2 + n * 3), t) }
-        val incoming = deck.filterNot { it.id in exclude }.distinctBy { it.id }.take(10)
-        list = (list + incoming).distinctBy { it.id }
         loading = false
     }
-    LaunchedEffect(i, list.size, loading, active) {
-        if (active && !loading && list.isNotEmpty() && list.size - i <= 3) {
-            delay(180)
-            batch++
-        }
-    }
-    LaunchedEffect(current, attempt, active, online) {
+    LaunchedEffect(current, attempt, active, online, showLikes) {
         progress = 0f
         failed = false
         replay = false
-        if (current == null || !active || !online || d.testing) return@LaunchedEffect
+        if (showLikes || current == null || !active || !online || d.testing) return@LaunchedEffect
         owner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
             val player = ExoPlayer.Builder(d.app).build()
             session.preview = player
@@ -223,49 +249,39 @@ internal class Round(val d: Desk) {
     }
     Column(Modifier.fillMaxSize().flight("discover").background(Ink), horizontalAlignment = Alignment.CenterHorizontally) {
         Top("Discover", back = true) {
-            TextButton(onClick = { showLiked = true }) {
-                Text("Liked (" + answers.count { it.second == Verdict.Like } + ")", color = Accent.current, maxLines = 1)
-            }
+            TextButton(onClick = { showLikes = !showLikes }) { Text(if (showLikes) "Back to cards" else "Liked (${liked.size})") }
         }
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("For you", "Party", "Chill", "Romance").forEach { choice ->
-                FilterChip(
-                    selected = mood == choice,
-                    onClick = { if (mood != choice) { mood = choice; list = emptyList(); batch++ } },
-                    label = { Text(choice) }
-                )
+        if (!showLikes) {
+            LazyRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(horizontal = 18.dp)) {
+                items(listOf("For you", "Party", "Chill", "Romance")) { name ->
+                    FilterChip(selected = name == session.mood, onClick = {
+                        if (name != session.mood) {
+                            current?.let(session::rememberSong)
+                            list.clear()
+                            session.mood = name
+                            session.page = 0
+                            loading = true
+                        }
+                    }, label = { Text(name) })
+                }
             }
         }
         when {
-            showLiked -> {
-                val liked = answers.filter { it.second == Verdict.Like }.map { it.first }
-                Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(1f)) { Subhead("Liked this session") }
-                    TextButton(onClick = { showLiked = false }) { Text("Back") }
-                }
+            showLikes -> {
                 LazyColumn(Modifier.weight(1f)) {
-                    if (liked.isEmpty()) item { Hint("No likes yet. Swipe right on a song to save it here.") }
-                    itemsIndexed(liked) { n, t -> Appear(n) { SongRow(t, onClick = { session.finish(listOf(t)) }, actions = { Glyph(Mark.Heart, Accent.current, 24.dp, true) }) } }
+                    if (liked.isEmpty()) item { Hint("Like a song to keep it here.") }
+                    items(liked) { t -> SongRow(t, onClick = { session.finish(listOf(t)) }, actions = { Glyph(Mark.Heart, Accent.current, 24.dp, true) }) }
                 }
-                MainButton("Play all", enabled = liked.isNotEmpty()) { session.finish(liked) }
+                Column(Modifier.padding(16.dp)) { MainButton("Play all", enabled = liked.isNotEmpty()) { session.finish(liked) } }
             }
+
             !online -> Blank(Mark.Cloud, "You’re offline", "Previews need an internet connection.", "View downloads") { d.downloadPage() }
 
-            loading -> Skeleton()
-
-            list.isEmpty() -> Blank(Mark.Wave, "No new previews", "Try another mix or check your connection.", "Try again") {
-                session.seen.clear()
-                batch++
-            }
+            current == null && loading -> Skeleton()
 
             current == null -> {
-                Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    if (loading) Skeleton() else {
-                        Title("Finding more music", 22)
-                        Hint("New picks are still being searched. Your session stays open.")
-                        MainButton("Try again") { batch++ }
-                    }
-                }
+                TextButton(onClick = { session.undo() }, enabled = answers.isNotEmpty()) { Text(ui("Undo")) }
+                Blank(Mark.Wave, "Couldn’t load more songs", "Try again or choose a different mood.", "Try again") { batch++ }
             }
 
             else -> key(current.id) {
@@ -293,14 +309,31 @@ internal class Round(val d: Desk) {
                         if (v != null && !simple && d.opts.on("haptic", true)) h.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         if (v != null) session.preview?.pause()
                         if (!simple) offset.animateTo(target, spring(.88f, 760f))
-                        if (v != null) answers.add(current to v)
+                        if (v != null && list.firstOrNull() == current) {
+                            session.rememberSong(current)
+                            answers.add(current to v)
+                            list.removeAt(0)
+                            if (list.size > 2) {
+                                val affinity = answers.takeLast(16).groupBy { it.first.lead }.mapValues { (_, votes) ->
+                                    votes.sumOf {
+                                        when (it.second) {
+                                            Verdict.Like -> 3.0
+                                            Verdict.Skip -> -3.0
+                                            Verdict.Queue -> 1.0
+                                        }
+                                    }
+                                }
+                                val rest = list.drop(1).withIndex().sortedByDescending { (affinity[it.value.lead] ?: 0.0) - it.index * .65 }.map { it.value }
+                                for (n in rest.indices)list[n + 1] = rest[n]
+                            }
+                        }
                         drag = Offset.Zero
                         animating = false
                     }
                 }
                 BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).padding(22.dp, 10.dp), contentAlignment = Alignment.Center) {
                     val width = minOf(maxWidth, maxHeight, 450.dp)
-                    list.getOrNull(i + 1)?.let { Art(it, Modifier.size(width).offset(y = 18.dp).scale(nextSize), ShapeCard, 480) }
+                    list.getOrNull(1)?.let { Art(it, Modifier.size(width).offset(y = 18.dp).scale(nextSize), ShapeCard, 480) }
                     Box(
                         Modifier.size(width).graphicsLayer {
                             val at = if (animating) offset.value else drag
@@ -328,23 +361,23 @@ internal class Round(val d: Desk) {
                 }
                 Title(current.title, 26, Modifier.padding(horizontal = 22.dp), 2)
                 Small(current.artist)
-                Hint("Because you played " + (d.now?.title ?: "similar music"))
                 if (failed) {
                     AlertLine("Preview unavailable", "Retry") { attempt++ }
                 } else {
-                    Hint("Tap the cover to play the full song")
+                    val inspiration = d.now ?: d.shelf.data.value.takeIf { it.learn }?.recent?.firstOrNull()
+                    Text(inspiration?.let { "Because you played " + it.title } ?: "Based on your music taste", Modifier.padding(horizontal = 20.dp, vertical = 10.dp), maxLines = 1, overflow = TextOverflow.Ellipsis, color = Muted, fontSize = 14.sp)
                 }
                 Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 13.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    listOf(Triple("Skip", Mark.Cross, Verdict.Skip), Triple("Queue", Mark.Queue, Verdict.Queue), Triple("Like", Mark.Heart, Verdict.Like)).forEach { (label, icon, v) ->
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Key(Mark.Reset, "Undo", background = Glass, size = 54.dp, enabled = answers.isNotEmpty() && !animating) { session.undo() }
+                        Small(ui("Undo"))
+                    }
+                    listOf(Triple("Skip", Mark.Cross, Verdict.Skip), Triple("Like", Mark.Heart, Verdict.Like), Triple("Queue", Mark.Queue, Verdict.Queue)).forEach { (label, icon, v) ->
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Key(icon, label, if (v == Verdict.Like) Ink else Paper, if (v == Verdict.Like) a else Glass, 60.dp, 26.dp) { decide(v) }
+                            Key(icon, label, if (v == Verdict.Like) Ink else Paper, if (v == Verdict.Like) a else Glass, 54.dp, 26.dp) { decide(v) }
                             Small(ui(label))
                         }
                     }
-                }
-                TextButton(onClick = { if (answers.isNotEmpty()) answers.removeAt(answers.lastIndex) }, enabled = i > 0 && !animating) {
-                    Glyph(Mark.Reset, if (i > 0) a else Muted)
-                    Text("  " + ui("Undo"))
                 }
             }
         }
