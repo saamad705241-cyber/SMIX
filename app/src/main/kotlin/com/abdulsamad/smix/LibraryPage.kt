@@ -149,7 +149,7 @@ internal fun instagram(d: Desk) {
                 if (tab == 1) {
                     if (lib.trails.isEmpty()) {
                         item {
-                            Blank(Mark.Save, "Your own listening sets", "Save a route from Orbit, a queue or songs from their menus.", "Explore Orbit") { d.go(Page.Orbit) }
+                            Blank(Mark.Save, "Your own listening sets", "Save a mix, your queue or songs from their menus.", "Explore mixes") { d.go(Page.Orbit) }
                         }
                     }
                     items(lib.trails, key = { it.name }) { set ->
@@ -350,7 +350,7 @@ internal fun instagram(d: Desk) {
                             Line("Playback speed", Mark.Wave) { d.sheet = DialogType.Speed }
                             Line("Sleep timer", Mark.Moon) { d.sheet = DialogType.Timer }
                         }
-                        Line("Start an orbit", Mark.Orbit) {
+                        Line("Start a mix", Mark.Orbit) {
                             close()
                             d.around(t)
                         }

@@ -252,7 +252,7 @@ import kotlinx.coroutines.*
                 }
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                Key(Mark.Roop, "Roop", Accent.current) { stylePanel = true }
+                Key(Mark.Roop, "Player Style", Accent.current) { stylePanel = true }
                 Row(
                     Modifier.weight(1f).height(52.dp).clip(CircleShape).background(Paper.copy(.09f)).pointerInput(Unit) {
                         detectVerticalDragGestures(onDragStart = { drag = 0f }, onDragEnd = { if (drag < -26.dp.toPx()) sheet = 0 }) { c, dy ->
@@ -266,7 +266,7 @@ import kotlinx.coroutines.*
                     Glyph(Mark.Up, Accent.current)
                     Text("  Queue  ·  Lyrics", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                 }
-                Key(Mark.Share, "Gaane Ki Chitthi") { d.letter = t }
+                Key(Mark.Share, "Song Note") { d.letter = t }
             }
         }
     }
@@ -279,7 +279,7 @@ import kotlinx.coroutines.*
                 Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 26.dp)) {
                     Row(Modifier.padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
                         Glyph(Mark.Roop, Accent.current)
-                        Title("Roop", 25, Modifier.weight(1f).padding(start = 10.dp))
+                        Title("Player Style", 25, Modifier.weight(1f).padding(start = 10.dp))
                         TextButton(onClick = { stylePanel = false }) { Text("Done") }
                     }
                     Roop(d)

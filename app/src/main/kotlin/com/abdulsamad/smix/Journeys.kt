@@ -114,7 +114,7 @@ internal fun timeMix(g: String) = when (g) {
     "Good evening" -> "City lights" to "Travel"
     else -> "Moonlit radio" to "Sleep"
 }
-val routes = listOf("Teen Darwaze", "Aaj Ki Dhun", "Chhupa Gaana", "Music Passport", "Gaane Ki Chitthi", "Mera Hissa", "Mood Safar", "Yaadein")
+val routes = listOf("Mystery Doors", "Today's Pick", "Blind Listen", "Music Passport", "Song Note", "My Moments", "Mood Journey", "Flashbacks")
 private val symbols = listOf(Mark.Stacks, Mark.Note, Mark.Headset, Mark.Globe, Mark.Share, Mark.Wave, Mark.Orbit, Mark.Clock)
 private val purpose = listOf("Three mystery doors", "Today’s pick", "Listen without a title", "Your listening stamps", "Send a song & a note", "Save a favourite moment", "One mood to another", "From weeks gone by")
 

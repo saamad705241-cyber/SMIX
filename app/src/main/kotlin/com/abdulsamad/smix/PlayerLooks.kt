@@ -201,7 +201,20 @@ private object Star : Shape {
         val entries = if (k == "roop") sleeves else strokes
         Group(label)
         FlowRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            entries.forEach { option -> FilterChip(selected = p.get(k, entries.first()) == option, onClick = { p.set(k, option) }, label = { Text(option) }, modifier = Modifier.heightIn(min = 48.dp)) }
+            entries.forEach { option -> FilterChip(selected = p.get(k, entries.first()) == option, onClick = { p.set(k, option) }, label = { Text(styleName(option)) }, modifier = Modifier.heightIn(min = 48.dp)) }
         }
     }
+}
+
+internal fun styleName(key:String) = when(key) {
+    "Sitara" -> "Star stack"
+    "Saadgi" -> "Classic"
+    "Aasman" -> "Full art"
+    "Alfaaz" -> "Synced lyrics"
+    "Lehar" -> "Wave"
+    "Dhadkan" -> "Pulse"
+    "Sargam" -> "Notes"
+    "Taal" -> "Bars"
+    "Moti" -> "Beads"
+    else -> key
 }

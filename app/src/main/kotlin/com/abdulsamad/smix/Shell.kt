@@ -229,7 +229,7 @@ val tints = listOf(Gold, TonePink, ToneGreen, ToneBlue)
                                                             Page.Charts -> Charts(d)
 
                                                             Page.Roop -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                                                                Top("Roop", back = true)
+                                                                Top("Player Style", back = true)
                                                                 Roop(d)
                                                             }
 

@@ -155,9 +155,9 @@ import kotlinx.coroutines.*
         }
     }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        item { Top("Orbit", "Discovery dial", back = true) }
+        item { Top("Mix builder", "Discovery dial", back = true) }
         if (seed == null) {
-            item { Blank(Mark.Orbit, "Pick a starting song", "Find a song and open its menu to start an orbit around it.", "Find a song") { d.go(Page.Search) } }
+            item { Blank(Mark.Orbit, "Pick a starting song", "Find a song and open its menu to build a mix from it.", "Find a song") { d.go(Page.Search) } }
         } else {
             item {
                 Title(seed.title, 19, Modifier.padding(horizontal = 20.dp))

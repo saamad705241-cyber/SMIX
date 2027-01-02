@@ -146,7 +146,7 @@ fun Track.trusted(): Boolean {
             }
         }
     }
-    block("Your music", Triple("Appearance", Mark.Disc, Page.Appearance), Triple("Roop", Mark.Roop, Page.Roop), Triple("Drive Mode", Mark.Headset, Page.Drive), Triple("Player & queue", Mark.Queue, Page.Playback), Triple("Equalizer", Mark.Wave, Page.Equalizer), Triple("Lyrics", Mark.Note, Page.LyricsOptions), Triple("Music taste", Mark.Heart, Page.PreferencesMusic), Triple("Content & language", Mark.Globe, Page.Content))
+    block("Your music", Triple("Appearance", Mark.Disc, Page.Appearance), Triple("Player Style", Mark.Roop, Page.Roop), Triple("Drive Mode", Mark.Headset, Page.Drive), Triple("Player & queue", Mark.Queue, Page.Playback), Triple("Equalizer", Mark.Wave, Page.Equalizer), Triple("Lyrics", Mark.Note, Page.LyricsOptions), Triple("Music taste", Mark.Heart, Page.PreferencesMusic), Triple("Content & language", Mark.Globe, Page.Content))
     block("Connections", Triple("Accounts & integrations", Mark.People, Page.Accounts), Triple("Devices & Android Auto", Mark.Devices, Page.Devices))
     block("Manage", Triple("Storage & downloads", Mark.Download, Page.Storage), Triple("Backup & restore", Mark.Reset, Page.Access), Triple("Privacy", Mark.Shield, Page.Privacy), Triple("Advanced", Mark.Wave, Page.Advanced), Triple("About SMIX", Mark.Info, Page.About))
     if ("Check for updates".contains(q.trim(), true) || "App updates".contains(q.trim(), true)) {
@@ -185,7 +185,7 @@ fun Track.trusted(): Boolean {
 
                 Page.Appearance -> {
                     Pref("Mixer & flame icons", Mark.Disc, "alternateIcons", false, "Switch between Record & arrow and Mixer & flame.")
-                    Line("Roop", Mark.Roop, p.get("roop", "Sitara")) { d.go(Page.Roop) }
+                    Line("Player Style", Mark.Roop, styleName(p.get("roop", "Sitara"))) { d.go(Page.Roop) }
                     d.now?.let { Mini(it, true) }
                     val match = p.on("match", true)
                     Pref("Match album colors", Mark.Disc, "match", true, if (match) "Album art sets the colors. Turn this off to choose a theme." else "Choose a theme below.")
@@ -287,7 +287,7 @@ fun Track.trusted(): Boolean {
                 }
 
                 Page.Advanced -> SectionCard {
-                    Line("Orbit", Mark.Orbit) { d.go(Page.Orbit) }
+                    Line("Mix builder", Mark.Orbit) { d.go(Page.Orbit) }
                     Line("Supported links", Mark.Arrow) { supported(d) }
                     Pref("Room invites", Mark.People, "inviteNotice")
                     Line("Android notifications", Mark.Bell) { d.external(Intent("android.settings.APP_NOTIFICATION_SETTINGS").putExtra("android.provider.extra.APP_PACKAGE", d.app.packageName)) }
@@ -314,7 +314,7 @@ fun Track.trusted(): Boolean {
 
                 Page.Release -> {
                     Group("SMIX 2.5.0")
-                    Hint("Audio-only player, Roop and eight music journeys.")
+                    Hint("Audio-only player, Player Style and eight music journeys.")
                     Group("SMIX 2.4.1")
                     Hint("Check for updates in Settings, download in the background and install verified releases.")
                     Group("SMIX 2.4.0")
