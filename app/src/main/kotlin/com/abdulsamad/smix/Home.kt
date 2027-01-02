@@ -216,7 +216,6 @@ import kotlinx.coroutines.*
             Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 5.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Image(painterResource(R.drawable.brand), null, Modifier.size(40.dp))
                 Text("SMIX", Modifier.weight(1f).padding(start = 6.dp), fontSize = 26.sp, fontWeight = FontWeight.Black)
-                Key(Mark.Clock, "History") { d.collection(2) }
                 Key(Mark.Gear, "Settings") { d.go(Page.Settings) }
             }
         }
