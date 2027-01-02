@@ -88,13 +88,7 @@ import kotlinx.coroutines.*
         },
         thumb = { Box(Modifier.size(if (drag != null) 18.dp else 14.dp).background(Paper, CircleShape)) },
         track = {
-            LinearWavyProgressIndicator(
-                progress = { f }, modifier = Modifier.fillMaxWidth().height(15.dp),
-                color = a, trackColor = Paper.copy(.22f), stopSize = 0.dp,
-                stroke = Stroke(width, cap = StrokeCap.Round), trackStroke = Stroke(width, cap = StrokeCap.Round),
-                gapSize = 5.dp, wavelength = 21.dp, waveSpeed = if (d.running && !simple) 17.dp else 0.dp,
-                amplitude = { if (simple || !d.running || drag != null) 0f else 1f }
-            )
+            Rhythm(d, f, a, simple)
         }
     )
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -108,7 +102,10 @@ import kotlinx.coroutines.*
     Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceEvenly) {
         if (extras) Key(Mark.Shuffle, "Shuffle", if (d.shuffled) a else Paper, action = d::shuffle)
         Key(Mark.Prev, "Previous", icon = 26.dp) { d.step(false) }
-        Box(Modifier.size(66.dp).background(a, CircleShape).clickable(role = Role.Button, onClick = d::toggle).semantics { contentDescription = if (d.running) "Pause" else "Play" }, contentAlignment = Alignment.Center) {
+        val press = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+        val down by press.collectIsPressedAsState()
+        val zoom by animateFloatAsState(if (down) .9f else 1f, if (Simple.current) snap() else tween(150))
+        Box(Modifier.size(66.dp).scale(zoom).background(a, CircleShape).clickable(press, null, role = Role.Button, onClick = d::toggle).semantics { contentDescription = if (d.running) "Pause" else "Play" }, contentAlignment = Alignment.Center) {
             if (d.stalled) CircularProgressIndicator(Modifier.size(57.dp), color = Ink, strokeWidth = 2.dp)
             PlayShape(d.running, Ink, 30.dp)
         }
@@ -123,6 +120,7 @@ import kotlinx.coroutines.*
 }
 
 @Composable private fun PlayerActions(d: Desk, t: Track) {
+    val deadline by d.app.sleepEnd.collectAsStateWithLifecycle()
     val liked = LocalShelf.current.hearts.any { it.id == t.id }
     val heart = remember { Animatable(1f) }
     val scope = rememberCoroutineScope()
@@ -134,6 +132,7 @@ import kotlinx.coroutines.*
                 Title(t.title, 30, if (simple) Modifier else Modifier.basicMarquee(), 1)
                 Small(t.artist)
             }
+            Key(Mark.Moon, "Sleep timer", if (deadline > 0) Accent.current else Paper) { d.sheet = DialogType.Timer }
             Box(
                 Modifier.graphicsLayer {
                     scaleX = heart.value
@@ -157,205 +156,155 @@ import kotlinx.coroutines.*
     }
 }
 
-@Composable private fun BottomTray(d: Desk) {
+@Composable internal fun Sleeve(t: Track, d: Desk) {
     val simple = Simple.current
-    val end by d.app.sleepEnd.collectAsStateWithLifecycle()
-    val timer by produceState("", end) {
-        value = ""
-        while (end > android.os.SystemClock.elapsedRealtime()) {
-            val left = (end - android.os.SystemClock.elapsedRealtime() + 999) / 1000
-            value = "%d:%02d".format(left / 60, left % 60)
-            delay(1000)
-        }
-        value = ""
-    }
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 7.dp)
-            .background(androidx.compose.ui.graphics.lerp(Night, Accent.current, .10f), CircleShape)
-            .rim(CircleShape).padding(horizontal = 8.dp, vertical = 5.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceEvenly
-    ) {
-        @Composable fun action(label: String, mark: Mark, onClick: () -> Unit) {
-            val press = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-            val down by press.collectIsPressedAsState()
-            val scale by animateFloatAsState(if (down) .94f else 1f, if (simple) snap() else spring(.72f, 720f), label = "tray press")
-            Row(
-                Modifier.scale(scale).clip(CircleShape).clickable(press, null, onClick = onClick)
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
-            ) {
-                Glyph(mark, Paper, 20.dp)
-                Spacer(Modifier.width(6.dp))
-                Text(ui(label), fontSize = 12.sp, maxLines = 1)
-            }
-        }
-        action("Lyrics", Mark.Lyrics) { d.go(Page.Lyrics) }
-        Row(
-            Modifier.weight(1f).padding(horizontal = 4.dp).clip(Album)
-                .background(Glass).clickable { d.go(Page.Queue) }
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Glyph(Mark.Queue, Accent.current, 19.dp)
-            Spacer(Modifier.width(7.dp))
-            Column(Modifier.weight(1f)) {
-                Text("Up next", fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1)
-                Text(d.queue.getOrNull(d.index + 1)?.mediaMetadata?.title?.toString() ?: "Open queue", color = Muted, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            Glyph(Mark.Forward, Paper, 16.dp)
-        }
-        action(timer.ifEmpty { "Sleep" }, Mark.Moon) { d.sheet = DialogType.Timer }
-    }
-}
-
-@Composable private fun VinylDisk(modifier: Modifier, spinning: Boolean) {
-    val spin = rememberInfiniteTransition(label = "vinyl spin")
-    val angle by spin.animateFloat(
-        0f, 360f,
-        animationSpec = infiniteRepeatable(tween(4200, easing = LinearEasing)),
-        label = "vinyl rotation"
+    val entering = LocalStage.current?.isTransitionActive == true
+    val reveal by animateFloatAsState(
+        if (entering && !simple) 0f else 1f,
+        if (simple) snap() else tween(300),
+        label = "disc reveal"
     )
-    val accent = Accent.current
-    Box(modifier.graphicsLayer { rotationZ = if (spinning) angle else 0f }, contentAlignment = Alignment.Center) {
-        Canvas(Modifier.fillMaxSize()) {
-            val radius = size.minDimension * .49f
-            drawCircle(Color(0xff17131d), radius)
-            for (n in 1..8) drawCircle(Color.White.copy(alpha = .055f), radius * (n / 9f), style = Stroke(width = 1.dp.toPx()))
-            drawCircle(Color(0xff292034), radius * .28f)
-            drawCircle(accent, radius * .20f)
-            drawCircle(Ink, radius * .045f)
+    val angle = remember(t.id) { Animatable(0f) }
+    LaunchedEffect(d.running, simple, t.id) {
+        if (d.running && !simple) {
+            while (isActive) {
+                angle.animateTo(angle.value + 360f, tween(5500, easing = LinearEasing))
+                angle.snapTo(angle.value % 360f)
+                delay(16)
+            }
         }
+    }
+    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
+        val side = minOf(maxWidth, maxHeight)
+        val a = Accent.current
+        Canvas(Modifier.fillMaxSize()) {
+            val r = size.minDimension * .48f
+            val hub = Offset(r + (size.width - 2 * r) * reveal, size.height / 2)
+            rotate(angle.value, hub) {
+                val shine = Brush.sweepGradient(
+                    listOf(Color(0xff08080b), Color(0xff56555f), Color.Black, Color(0xff18171b), Color.Black, Color(0xff42414b), Color(0xff08080b)),
+                    center = hub
+                )
+                drawCircle(shine, r, hub)
+                repeat(48) { index ->
+                    drawCircle(Color.White.copy(if (index % 6 == 0) .19f else .085f), r * (.35f + index * .0135f), hub, style = Stroke(.55.dp.toPx()))
+                }
+                drawCircle(a, r * .34f, hub)
+                drawCircle(Ink, r * .055f, hub)
+                drawCircle(Color.White.copy(.28f), r, hub, style = Stroke(.8.dp.toPx()))
+            }
+        }
+        Crossfade(t, animationSpec = if (simple) snap() else tween(260), label = "sleeve") { art -> Art(art, Modifier.size(side).shadow(8.dp, ShapeCard), ShapeCard, 800) }
     }
 }
 
 @Composable fun PlayerPage() {
     val d = LocalDesk.current
     val t = d.now ?: return
-    val act = LocalContext.current as? MainActivity
-    val movie = d.videoSource?.takeIf { it.song == t.id }
-    val video = d.video && movie != null
     val simple = Simple.current
-    val landscape = LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
-    LaunchedEffect(landscape, video) { if (video) d.full = landscape }
-    val full = video && (d.full || act?.pip == true)
-    DisposableEffect(full, act) {
-        val controller = act?.let { androidx.core.view.WindowCompat.getInsetsController(it.window, it.window.decorView) }
-        val bars = androidx.core.view.WindowInsetsCompat.Type.systemBars()
-        if (full) {
-            controller?.systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            controller?.hide(bars)
+    var sheet by remember { mutableIntStateOf(-1) }
+    var stylePanel by remember { mutableStateOf(false) }
+    var drag by remember { mutableFloatStateOf(0f) }
+    val queue = d.queue
+    val color = Accent.current
+    val style = d.opts.get("roop", sleeves.first())
+    LaunchedEffect(d.page) { if (d.page != Page.Player) sheet = -1 }
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(color.copy(.33f), Ink)))) {
+        if (style == sleeves[3]) {
+            Art(t, Modifier.fillMaxSize(), RectangleShape, 940)
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Ink.copy(.44f), Ink.copy(.17f), Ink.copy(.95f), Ink))))
         }
-        onDispose { if (full) controller?.show(bars) }
-    }
-    var y by remember { mutableFloatStateOf(0f) }
-    val offset by animateFloatAsState(y, if (simple) snap() else spring(.89f, 680f), label = "pull")
-    val gesture = Modifier.pointerInput(t.id, full) {
-        var travel = Offset.Zero
-        detectDragGestures(onDragStart = { travel = Offset.Zero }, onDragEnd = {
-            if (travel.y > 70.dp.toPx() && travel.y > abs(travel.x)) {
-                d.back()
-            } else if (abs(travel.x) > 70.dp.toPx() && abs(travel.x) > abs(travel.y) && d.opts.on("swipe", true)) {
-                d.step(travel.x < 0)
-            }
-            y = 0f
-        }, onDragCancel = { y = 0f }) { c, by ->
-            travel += by
-            y = travel.y.coerceAtLeast(0f)
-            c.consume()
-        }
-    }
-
-    @Composable fun cover(mod: Modifier) {
-        val aspect by animateFloatAsState(if (video) 16 / 9f else 1f, if (simple) snap() else tween(290), label = "format")
-        Box(mod.then(gesture).then(if (full) Modifier else Modifier.aspectRatio(aspect).flight("current").clip(ShapeCard)), contentAlignment = Alignment.Center) {
-            Crossfade(if (video) movie else null, animationSpec = if (simple) snap() else tween(240), label = "video") { stream ->
-                if (stream == null) {
-                    Box(Modifier.fillMaxSize()) {
-                        VinylDisk(
-                            Modifier.align(Alignment.CenterEnd).fillMaxHeight().aspectRatio(1f)
-                                .offset(x = 24.dp).padding(2.dp),
-                            spinning = d.running && !simple
-                        )
-                        Art(t, Modifier.fillMaxSize().padding(end = 30.dp), ShapeCard, 800)
-                    }
-                } else Film(d, stream)
-            }
-            if (video && act?.pip != true) {
-                var visible by remember(full) { mutableStateOf(true) }
-                LaunchedEffect(visible, full) {
-                    if (visible && full) {
-                        delay(3400)
-                        visible = false
-                    }
-                }
-                Box(Modifier.fillMaxSize().clickable { visible = !visible }) {
-                    if (visible) {
-                        Row(Modifier.align(Alignment.BottomEnd)) {
-                            if (Build.VERSION.SDK_INT >= 26) Key(Mark.Picture, "Picture in picture", background = Ink.copy(.7f)) { act?.enterVideoPip() }
-                            Key(Mark.Expand, "Toggle fullscreen", background = Ink.copy(.7f)) { d.full = !d.full }
-                        }
-                        if (full) {
-                            Box(Modifier.align(Alignment.Center).background(Ink.copy(.4f), Album)) { TransportButtons(d, false) }
-                            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 10.dp).padding(bottom = 50.dp).background(Ink.copy(.6f), Album)) { Wave(t) }
-                            Box(Modifier.align(Alignment.TopStart)) { Key(Mark.Down, "Close fullscreen", background = Ink.copy(.7f)) { d.full = false } }
-                        }
-                    }
-                }
-            }
-        }
-    }
-    Column(Modifier.fillMaxSize().graphicsLayer { translationY = offset }.background(if (full) Color.Black else Color.Transparent), horizontalAlignment = Alignment.CenterHorizontally) {
-        if (!full) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp).height(62.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+        Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Key(Mark.Down, "Close player") { d.back() }
-                if (movie != null) VideoCapsule(d, video) else Title("Now playing", 18)
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    Row(Modifier.clip(CircleShape).background(Paper.copy(.1f)).clickable { sheet = 2 }.heightIn(min = 48.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text((if (d.origin == "Now playing") "Queue" else "Playing from " + d.origin) + ", " + (d.index + 1) + " of " + maxOf(1, queue.size), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
                 Key(Mark.More, "More") { d.menu(t) }
             }
-        }
-        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
-            val h = maxHeight
-            val w = maxWidth
-            when {
-                full -> cover(Modifier.fillMaxSize())
-
-                maxWidth > 570.dp && maxWidth > maxHeight -> Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { cover(Modifier.padding(12.dp).widthIn(max = h).fillMaxWidth()) }
-                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) { PlayerActions(d, t) }
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                val gesture = Modifier.pointerInput(t.id) {
+                    var total = Offset.Zero
+                    detectDragGestures(onDragStart = { total = Offset.Zero }, onDragEnd = {
+                        when {
+                            total.y < -52.dp.toPx() && abs(total.y) > abs(total.x) -> sheet = 0
+                            total.y > 66.dp.toPx() && total.y > abs(total.x) -> d.back()
+                            abs(total.x) > 62.dp.toPx() && d.opts.on("swipe", true) -> d.step(total.x < 0)
+                        }
+                    }) { c, v ->
+                        total += v
+                        c.consume()
+                    }
                 }
-
-                else -> {
-                    val size = minOf(maxWidth - 42.dp, (maxHeight - 305.dp).coerceIn(162.dp, 480.dp))
+                if (maxWidth > maxHeight && maxWidth > 490.dp) {
+                    Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f).then(gesture).padding(16.dp)) { if (style != sleeves[3]) Cover(d, t, style) }
+                        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) { PlayerActions(d, t) }
+                    }
+                } else {
+                    val area = (maxHeight - 265.dp).coerceIn(130.dp, 550.dp)
                     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceEvenly) {
-                        cover(
-                            Modifier.width(
-                                if (video) {
-                                    w - 22.dp
-                                } else if (d.opts.get("style") == "Minimal") {
-                                    size * .74f
-                                } else {
-                                    size
-                                }
-                            )
-                        )
+                        Box(Modifier.fillMaxWidth().height(area).then(gesture).padding(horizontal = 18.dp), contentAlignment = Alignment.Center) { if (style != sleeves[3]) Cover(d, t, style) }
                         PlayerActions(d, t)
                     }
                 }
             }
+            Row(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                Key(Mark.Roop, "Roop", Accent.current) { stylePanel = true }
+                Row(
+                    Modifier.weight(1f).height(52.dp).clip(CircleShape).background(Paper.copy(.09f)).pointerInput(Unit) {
+                        detectVerticalDragGestures(onDragStart = { drag = 0f }, onDragEnd = { if (drag < -26.dp.toPx()) sheet = 0 }) { c, dy ->
+                            drag += dy
+                            c.consume()
+                        }
+                    }.clickable { sheet = 0 },
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Glyph(Mark.Up, Accent.current)
+                    Text("  Queue  ·  Lyrics", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                }
+                Key(Mark.Share, "Gaane Ki Chitthi") { d.letter = t }
+            }
         }
-        if (!full) BottomTray(d)
+    }
+    if (stylePanel || sheet >= 0) {
+        ModalBottomSheet(onDismissRequest = {
+            stylePanel = false
+            sheet = -1
+        }, containerColor = Night, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+            if (stylePanel) {
+                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 26.dp)) {
+                    Row(Modifier.padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Glyph(Mark.Roop, Accent.current)
+                        Title("Roop", 25, Modifier.weight(1f).padding(start = 10.dp))
+                        TextButton(onClick = { stylePanel = false }) { Text("Done") }
+                    }
+                    Roop(d)
+                }
+            } else {
+                Column(Modifier.fillMaxWidth().fillMaxHeight(.91f)) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        listOf("Queue", "Lyrics").forEachIndexed { n, name -> FilterChip(selected = n == (if (sheet == 2) 0 else sheet), onClick = { sheet = n }, label = { Text(ui(name)) }) }
+                    }
+                    Box(Modifier.weight(1f)) { if (sheet == 1) Words(d) { sheet = -1 } else UpNext(showPast = sheet == 2) { sheet = -1 } }
+                }
+            }
+        }
     }
 }
 
-@Composable fun UpNext() {
+@Composable fun UpNext(showPast: Boolean = false, close: (() -> Unit)? = null) {
     val d = LocalDesk.current
     val p = d.player
     val pending = d.queue.drop(d.index + 1)
     val error by d.app.mixError.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize()) {
-        Top("Queue", back = true) {
+        Top(if (close == null) "Queue" else d.origin, back = close == null) {
             Key(Mark.More, "Queue options") {
+                close?.invoke()
                 d.choose("Queue", listOf("Save queue", "Clear upcoming", "Player & queue"), "") {
                     when (it) {
                         "Save queue" -> d.save(d.queue.map { song -> song.track() })
@@ -365,9 +314,24 @@ import kotlinx.coroutines.*
                 }
             }
         }
-        d.now?.let { SongRow(it, onClick = { d.back() }, actions = {}) }
-        Subhead("Up next", "Save") { d.save(pending.map { it.track() }) }
+        d.now?.let { SongRow(it, onClick = { if (close != null) close() else d.back() }, actions = {}) }
+        if (!showPast && pending.isNotEmpty()) {
+            Subhead("Up next", "Save") {
+                close?.invoke()
+                d.save(pending.map { it.track() })
+            }
+        }
         LazyColumn(contentPadding = PaddingValues(bottom = 22.dp)) {
+            if (showPast && d.index > 0) {
+                item { Group("Played earlier") }
+                itemsIndexed(d.queue.take(d.index)) { i, item ->
+                    SongRow(item.track(), onClick = {
+                        d.jump(i)
+                        close?.invoke()
+                    }, actions = {})
+                }
+                if (pending.isNotEmpty()) item { Group("Up next") }
+            }
             itemsIndexed(pending) { i, media ->
                 key(media.mediaId) {
                     val t = media.track()
@@ -413,7 +377,10 @@ import kotlinx.coroutines.*
                                 )
                             }
                         ) {
-                            SongRow(t, active = false, onClick = { d.jump(at) }, actions = {
+                            SongRow(t, active = false, onClick = {
+                                d.jump(at)
+                                close?.invoke()
+                            }, actions = {
                                 val finish by rememberUpdatedState({
                                     move(target)
                                     y = 0f
@@ -439,32 +406,12 @@ import kotlinx.coroutines.*
                 item { Subhead("Played earlier") }
                 items(d.index) { n ->
                     val i = d.index - 1 - n
-                    d.queue.getOrNull(i)?.let { SongRow(it.track(), active = false, onClick = { d.jump(i) }) }
-                }
-            }
-        }
-    }
-}
-
-@Composable private fun VideoCapsule(d: Desk, video: Boolean) {
-    val active = Accent.current
-    val x by animateDpAsState(if (video) 88.dp else 0.dp, if (Simple.current) snap() else tween(210), label = "video mode")
-    Box(Modifier.width(176.dp).height(48.dp).background(Night, CircleShape)) {
-        Box(Modifier.offset(x = x).size(88.dp, 48.dp).background(active, CircleShape))
-        Row {
-            listOf("Song", "Video").forEachIndexed { i, name ->
-                val on = video == (i == 1)
-                val tint = if (on) Ink else Paper
-                Row(
-                    Modifier.size(88.dp, 48.dp).clip(CircleShape).clickable {
-                        d.video = i == 1
-                    }.semantics { selected = on },
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    Glyph(if (i == 0) Mark.Note else Mark.Picture, tint, 17.dp)
-                    Spacer(Modifier.width(4.dp))
-                    Text(name, fontSize = 12.sp, color = tint, fontWeight = FontWeight.Bold)
+                    d.queue.getOrNull(i)?.let {
+                        SongRow(it.track(), active = false, onClick = {
+                            d.jump(i)
+                            close?.invoke()
+                        })
+                    }
                 }
             }
         }

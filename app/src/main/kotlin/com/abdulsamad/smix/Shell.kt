@@ -174,11 +174,27 @@ val tints = listOf(Gold, Color(0xffffb0dc), Color(0xff95e2bd), Color(0xffa0ceff)
     BackHandler(!d.welcome && (d.page != Page.Home || d.sheet != null)) { d.back() }
     MaterialExpressiveTheme(colorScheme = darkColorScheme(primary = accent, onPrimary = Ink, surface = Night, onSurface = Paper, onSurfaceVariant = Muted, surfaceContainer = Night, surfaceContainerHigh = Glass, surfaceContainerHighest = Glass, secondary = Iris, onSecondary = Ink, primaryContainer = Glass, onPrimaryContainer = Paper, background = Ink, onBackground = Paper)) {
         CompositionLocalProvider(Accent provides accent, Simple provides simple, LocalContentColor provides Paper, LocalDesk provides d, LocalShelf provides lib) {
-            val edge = (act?.pip == true || d.full) && d.page == Page.Player && d.video
+            val edge = false
             Box(Modifier.fillMaxSize().background(Ink)) {
                 if (!d.welcome) {
-                    VideoWatch(d)
-                    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(accent.copy(if (d.page in listOf(Page.Player, Page.Lyrics)) .25f else .105f), Ink))))
+                    Box(
+                        Modifier.fillMaxSize().background(
+                            Brush.verticalGradient(
+                                listOf(
+                                    accent.copy(
+                                        if (d.page == Page.Player) {
+                                            .38f
+                                        } else if (d.page == Page.Lyrics) {
+                                            .25f
+                                        } else {
+                                            .105f
+                                        }
+                                    ),
+                                    Ink
+                                )
+                            )
+                        )
+                    )
                 }
                 Column(Modifier.fillMaxSize().then(if (edge) Modifier else Modifier.windowInsetsPadding(WindowInsets.safeDrawing).imePadding()), horizontalAlignment = Alignment.CenterHorizontally) {
                     if (!edge && d.linkFailed) AlertLine("Player disconnected", "Reconnect", d::connect)
@@ -208,6 +224,17 @@ val tints = listOf(Gold, Color(0xffffb0dc), Color(0xff95e2bd), Color(0xffa0ceff)
                                                     Box(Modifier.fillMaxHeight().widthIn(max = if (edge) 3200.dp else 840.dp).fillMaxWidth()) {
                                                         when (page) {
                                                             Page.Home -> Home()
+
+                                                            Page.Charts -> Charts(d)
+
+                                                            Page.Roop -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                                                                Top("Roop", back = true)
+                                                                Roop(d)
+                                                            }
+
+                                                            Page.Drive -> Drive(d)
+
+                                                            Page.Studio -> MusicStudio(d)
 
                                                             Page.Search -> Search()
 
@@ -251,6 +278,10 @@ val tints = listOf(Gold, Color(0xffffb0dc), Color(0xff95e2bd), Color(0xffa0ceff)
                 }
                 SnackbarHost(toast, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 78.dp))
                 Dialogs()
+                d.preview?.let { PreviewDialog(d, it) }
+                d.letter?.let { Letter(d, it) }
+                d.excerpt?.let { Excerpt(d, it) }
+                d.alarm?.let { Wake(d, it) }
                 d.pick?.let { choice ->
                     ModalBottomSheet(onDismissRequest = { d.pick = null }, containerColor = Night) {
                         LazyColumn(Modifier.fillMaxWidth().heightIn(max = 460.dp)) {
@@ -282,10 +313,10 @@ val tints = listOf(Gold, Color(0xffffb0dc), Color(0xff95e2bd), Color(0xffa0ceff)
     val a = Accent.current
     val simple = Simple.current
     val h = LocalHapticFeedback.current
-    BoxWithConstraints(Modifier.padding(horizontal = 10.dp, vertical = 7.dp).widthIn(max = 480.dp).fillMaxWidth().height(68.dp).clip(CircleShape).background(lerp(Night, a, .12f).copy(.92f)).rim(CircleShape).padding(5.dp)) {
+    BoxWithConstraints(Modifier.padding(horizontal = 10.dp, vertical = 7.dp).widthIn(max = 480.dp).fillMaxWidth().height(68.dp).clip(CircleShape).background(lerp(Night, a, .115f).copy(.965f)).rim(CircleShape).padding(5.dp)) {
         val cell = maxWidth / 4
         val x by animateDpAsState(cell * rootPages.indexOf(page).coerceAtLeast(0), if (simple) snap() else spring(.84f, 630f), label = "pill")
-        Box(Modifier.offset(x = x).width(cell).fillMaxHeight().background(a, CircleShape))
+        Box(Modifier.offset(x = x).width(cell).fillMaxHeight().clip(CircleShape).background(Brush.linearGradient(listOf(lerp(a, Paper, .18f), a))))
         Row {
             rootPages.forEachIndexed { i, to ->
                 val active = to == page

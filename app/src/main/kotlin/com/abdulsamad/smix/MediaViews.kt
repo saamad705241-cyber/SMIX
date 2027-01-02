@@ -66,151 +66,13 @@ import kotlinx.coroutines.*
 
 internal val mediaHttp by lazy { okhttp3.OkHttpClient.Builder().connectTimeout(12, java.util.concurrent.TimeUnit.SECONDS).readTimeout(25, java.util.concurrent.TimeUnit.SECONDS).build() }
 
-internal fun movingFrames(a: IntArray, b: IntArray): Boolean = a.indices.count { i ->
-    val x = a[i]
-    val y = b[i]
-    abs((x shr 16 and 255) - (y shr 16 and 255)) + abs((x shr 8 and 255) - (y shr 8 and 255)) + abs((x and 255) - (y and 255)) > 55
-} > a.size / 7
-
-@Composable fun VideoWatch(d: Desk) {
-    val online by d.app.net.status.collectAsStateWithLifecycle()
-    val t = d.now
-    val next = d.queue.getOrNull(d.index + 1)?.track()
-    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
-    val cache = remember { mutableMapOf<String, Pair<Long, Movie>>() }
-    suspend fun lookup(song: Track): Movie? {
-        val now = android.os.SystemClock.elapsedRealtime()
-        cache[song.id]?.takeIf { now - it.first < 600000 }?.let { return it.second }
-        return try {
-            withTimeoutOrNull(35000) { d.app.source.movie(song) }?.also {
-                if (cache.size >= 3) cache.remove(cache.keys.first())
-                cache[song.id] = now to it
-            }
-        } catch (e: Exception) {
-            currentCoroutineContext().ensureActive()
-            null
-        }
-    }
-    LaunchedEffect(next?.id, online, t?.id) {
-        if (online && !d.testing && next != null && next.id != t?.id) {
-            delay(2000)
-            lookup(next)
-        }
-    }
-    var probe by remember { mutableStateOf<TextureView?>(null) }
-    if (t != null && online && !d.testing) AndroidView(factory = { TextureView(it).also { v -> probe = v } }, modifier = Modifier.size(104.dp, 60.dp).alpha(.01f))
-    LaunchedEffect(t?.id, online, probe, owner) {
-        d.video = false
-        d.full = false
-        d.videoSource = null
-        val surface = probe ?: return@LaunchedEffect
-        if (!online || t == null || d.testing) return@LaunchedEffect
-        val m = lookup(t) ?: return@LaunchedEffect
-        owner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
-            val p = ExoPlayer.Builder(d.app).build()
-            val audio = d.player
-            val volume = audio?.volume ?: 1f
-            var mix = 0f
-            try {
-                p.volume = 0f
-                fun part(sound: Boolean) = ProgressiveMediaSource.Factory(DataSource.Factory { StreamPipe(d.app, mediaHttp, m, sound) }).createMediaSource(MediaItem.fromUri("smix://film/" + m.id))
-                val separate = abs(m.extra) > 1
-                val alignment = async { if (separate) withTimeoutOrNull(4000) { d.app.source.alignment(m) } else 0L }
-                val source = if (separate) androidx.media3.exoplayer.source.MergingMediaSource(true, part(false), part(true)) else part(false)
-                p.setVideoTextureView(surface)
-                p.setMediaSource(source, (t.seconds * 310L).coerceAtLeast(0))
-                p.prepare()
-                p.play()
-                val verified = withTimeoutOrNull(15000) {
-                    var prev: IntArray? = null
-                    var changes = 0
-                    while (isActive && p.playerError == null && p.playbackState != Player.STATE_ENDED) {
-                        delay(260)
-                        if (!p.isPlaying || !surface.isAvailable || p.videoSize.width == 0) continue
-                        val bmp = surface.getBitmap(24, 14) ?: continue
-                        val pixels = IntArray(336)
-                        bmp.getPixels(pixels, 0, 24, 0, 0, 24, 14)
-                        bmp.recycle()
-                        if (prev?.let { movingFrames(it, pixels) } == true) changes++
-                        if (changes >= 2) return@withTimeoutOrNull true
-                        prev = pixels
-                    }
-                    false
-                } == true
-                if (!verified) {
-                    alignment.cancel()
-                    return@repeatOnLifecycle
-                }
-                p.pause()
-                p.clearVideoTextureView(surface)
-                val offset = alignment.await() ?: m.extra.coerceAtLeast(0) * 500L
-                fun target() = ((audio?.currentPosition ?: 0) + offset).coerceAtLeast(0)
-                p.seekTo(target())
-                d.moviePlayer = p
-                var last = android.os.SystemClock.elapsedRealtime()
-                val pm = d.app.getSystemService(PowerManager::class.java)
-                while (isActive && p.playerError == null && p.playbackState != Player.STATE_ENDED) {
-                    val stamp = android.os.SystemClock.elapsedRealtime()
-                    val delta = (stamp - last).coerceIn(1, 50) / 210f
-                    last = stamp
-                    if (p.playbackState == Player.STATE_READY && d.videoSource == null) d.videoSource = m
-                    val active = d.video && d.page == Page.Player && pm.isInteractive && audio?.currentMediaItem?.mediaId == t.id
-                    val warm = active || mix > 0 || d.page == Page.Player && pm.isInteractive
-                    val error = abs(p.currentPosition - target())
-                    if (warm && error > 450 && p.playbackState == Player.STATE_READY) p.seekTo(target())
-                    p.playWhenReady = warm && audio?.isPlaying == true
-                    if (p.playbackParameters.speed != d.speed) p.setPlaybackSpeed(d.speed)
-                    val blend = active && separate && p.isPlaying && p.audioFormat != null && error < 450 && audio.isCommandAvailable(Player.COMMAND_SET_VOLUME)
-                    val newMix = if (blend) {
-                        (mix + delta).coerceAtMost(1f)
-                    } else if (!p.isPlaying) {
-                        0f
-                    } else {
-                        (mix - delta).coerceAtLeast(0f)
-                    }
-                    if (newMix != mix) {
-                        mix = newMix
-                        audio?.volume = volume * (1f - mix)
-                        p.volume = volume * mix
-                    }
-                    delay(
-                        if (mix > 0f && mix < 1f) {
-                            16
-                        } else if (warm) {
-                            75
-                        } else {
-                            350
-                        }
-                    )
-                }
-            } finally {
-                if (mix > 0) audio?.volume = volume
-                p.volume = 0f
-                p.release()
-                d.moviePlayer = null
-                d.videoSource = null
-                d.video = false
-                d.full = false
-            }
-        }
-    }
-}
-
-@Composable fun Film(d: Desk, m: Movie) {
-    val p = d.moviePlayer
-    if (d.videoSource == m && p != null) {
-        Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
-            AndroidView(factory = { TextureView(it) }, modifier = Modifier.aspectRatio(16 / 9f).fillMaxWidth(), update = { p.setVideoTextureView(it) }, onRelease = { if (d.moviePlayer === p) p.clearVideoTextureView(it) })
-        }
-    }
-}
 private fun part(line: LyricLine, pos: Long, end: Long): Int {
     val at = ((pos - line.startMillis).toFloat() / (end - line.startMillis).coerceAtLeast(1)).coerceIn(0f, 1f)
     val index = (line.text.length * at).toInt()
     return line.text.indexOf(' ', index).let { if (it < 0) line.text.length else it }
 }
 
-@Composable fun Words(d: Desk) {
+@Composable fun Words(d: Desk, close: (() -> Unit)? = null) {
     val t = d.now ?: return
     val simple = Simple.current
     val online by d.app.net.status.collectAsStateWithLifecycle()
@@ -253,9 +115,12 @@ private fun part(line: LyricLine, pos: Long, end: Long): Int {
     }
     Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
         Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
-            Key(Mark.Down, "Close lyrics") { d.back() }
+            Key(Mark.Down, "Close lyrics") { close?.invoke() ?: d.back() }
             Text("Now playing", Modifier.weight(1f), textAlign = TextAlign.Center, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-            Key(Mark.More, "Lyrics settings") { d.go(Page.LyricsOptions) }
+            Key(Mark.More, "Lyrics settings") {
+                close?.invoke()
+                d.go(Page.LyricsOptions)
+            }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Art(t, Modifier.size(64.dp))

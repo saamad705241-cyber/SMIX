@@ -19,47 +19,33 @@ import kotlinx.coroutines.*
 
 class MainActivity : ComponentActivity() {
     private val desk by viewModels<Desk>()
-    var pip by mutableStateOf(false)
-    override fun onPictureInPictureModeChanged(active: Boolean, config: android.content.res.Configuration) {
-        super.onPictureInPictureModeChanged(active, config)
-        pip = active
-    }
-    override fun onUserLeaveHint() {
-        super.onUserLeaveHint()
-        if (desk.running && desk.page == Page.Player && desk.video && desk.app.options.on("pip", true)) enterVideoPip()
-    }
-    fun enterVideoPip() {
-        if (android.os.Build.VERSION.SDK_INT >= 26 && packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE)) {
-            runCatching { enterPictureInPictureMode(android.app.PictureInPictureParams.Builder().setAspectRatio(android.util.Rational(16, 9)).build()) }.onFailure { desk.info = "Picture-in-picture is disabled" }
-        } else {
-            desk.info = "Picture-in-picture isn’t available"
-        }
-    }
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
+        Updater.route(this, intent)
         intent.data?.let { desk.links.receive(it) }
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setTheme(R.style.Base)
+        Updater.route(this, intent)
         enableEdgeToEdge()
         intent.data?.let { desk.links.receive(it) }
         setContent {
             val desk = viewModel<Desk>()
             LaunchedEffect(desk, desk.welcome) { if (!desk.welcome) desk.open() }
             Studio(desk)
+            if (!desk.testing) UpdateHost(this, desk)
         }
     }
 }
 
-enum class Page { PreferencesMusic, Equalizer, LyricsOptions, Home, Search, Orbit, Library, Player, Queue, Settings, About, Room, Lyrics, Discover, Appearance, Playback, Accounts, Privacy, Storage, Content, Devices, Text, Legal, Picks, Release, Display, Access, Advanced }
+enum class Page { Charts, Roop, Studio, Drive, PreferencesMusic, Equalizer, LyricsOptions, Home, Search, Orbit, Library, Player, Queue, Settings, About, Room, Lyrics, Discover, Appearance, Playback, Accounts, Privacy, Storage, Content, Devices, Text, Legal, Picks, Release, Display, Access, Advanced }
 enum class DialogType { Timer, Speed, Save, Clear, Licenses, TrackActions, ClearQueue, RemoveTrail }
 
 class Desk(application: Application) :
     AndroidViewModel(application),
     Player.Listener {
     val app = application as Smix
-    val updater = AppUpdater(application)
     val shelf = app.shelf
     val opts = app.options
     val upgrade = opts.on("ready") && !opts.on("tasteSteps23")
@@ -69,10 +55,6 @@ class Desk(application: Application) :
     var libraryTab by mutableIntStateOf(0)
     var navPulse by mutableIntStateOf(0)
     var seenPulse = 0
-    var video by mutableStateOf(false)
-    var full by mutableStateOf(false)
-    var moviePlayer by mutableStateOf<androidx.media3.exoplayer.ExoPlayer?>(null)
-    var videoSource by mutableStateOf<Movie?>(null)
     var shuffled by mutableStateOf(false)
     var slate by mutableStateOf(emptyList<Track>())
     var caption by mutableStateOf("")
@@ -92,7 +74,8 @@ class Desk(application: Application) :
         go(Page.Picks)
     }
     fun downloadPage() = collection(3)
-    fun ready(t: Track) = app.net.status.value || app.vault.has(t.id)
+    fun hidden(t: Track) = t.id in opts.hiddenIds()
+    fun ready(t: Track) = !hidden(t) && (app.net.status.value || app.vault.has(t.id))
     fun connected() = app.net.status.value
     fun setupDone() {
         opts.set("ready", true)
@@ -148,7 +131,6 @@ class Desk(application: Application) :
     fun open() {
         if (future != null) return
         connect()
-        updater.check(viewModelScope, autoDownload = true)
         viewModelScope.launch {
             app.station.value = shelf.cached()
             if (connected()) refresh()
@@ -191,7 +173,7 @@ class Desk(application: Application) :
         future = null
         f?.let { MediaController.releaseFuture(it) }
     }
-    private fun sync(p: Player) {
+    internal fun sync(p: Player) {
         now = p.currentMediaItem?.track()
         running = p.playWhenReady && p.playbackState != Player.STATE_ENDED && p.playerError == null
         stalled = p.playbackState == Player.STATE_BUFFERING
@@ -209,10 +191,8 @@ class Desk(application: Application) :
             discovery?.finish()
         }
         reverse = where in route
-        if (page == Page.Player) {
-            full = false
-            video = false
-        }
+
+        if (where == Page.Studio && page != Page.Studio) studio = ""
         if (where == Page.Orbit && focus == null) setSeed(now ?: app.station.value.firstOrNull())
         if (where == Page.Home || where == Page.Library || where == Page.Search || where == Page.Room) {
             route.clear()
@@ -228,12 +208,12 @@ class Desk(application: Application) :
     }
     fun back() {
         reverse = true
-        if (full) {
-            full = false
+        if (page == Page.Studio && studio.isNotEmpty() && sheet == null) {
+            studio = ""
             return
         }
         if (page == Page.Discover && sheet == null) discovery?.finish()
-        if (page == Page.Player) video = false
+
         if (sheet != null) {
             sheet = null
         } else if (route.size > 1) {
@@ -372,7 +352,7 @@ class Desk(application: Application) :
         saveSongs = list.distinctBy { it.id }
         sheet = DialogType.Save
     }
-    private fun use(block: (MediaController) -> Unit) {
+    internal fun use(block: (MediaController) -> Unit) {
         val p = player
         if (p == null) {
             pending = block
@@ -381,7 +361,24 @@ class Desk(application: Application) :
             block(p)
         }
     }
-    fun play(t: Track, selection: List<Track> = listOf(t), expand: Boolean = true) {
+    var studio by mutableStateOf("")
+    var preview by mutableStateOf<Track?>(null)
+    var letter by mutableStateOf<Track?>(null)
+    var excerpt by mutableStateOf<Track?>(null)
+    var alarm by mutableStateOf<Track?>(null)
+    var origin by mutableStateOf("Now playing")
+    fun play(t: Track, selection: List<Track> = listOf(t), expand: Boolean = true, from: String? = null) {
+        if (hidden(t)) {
+            info = "Hidden song · Restore in Playback settings"
+            return
+        }
+        origin = from ?: when (page) {
+            Page.Player -> origin
+            Page.Picks -> caption
+            Page.Studio -> studio
+            Page.Charts -> "Trending"
+            else -> page.name
+        }
         if (!ready(t)) {
             info = "Offline · Only downloads can play"
             return
@@ -407,7 +404,7 @@ class Desk(application: Application) :
             val start = p.currentMediaItemIndex + 1
             val insert = (start until p.mediaItemCount).firstOrNull { p.getMediaItemAt(it).picked() } ?: p.mediaItemCount
             val seen = p.items().map { it.mediaId }.toSet()
-            val extra = songs.filter { it.id !in seen }.distinctBy { it.id }.map { it.media() }
+            val extra = songs.filter { it.id !in seen && ready(it) }.distinctBy { it.id }.map { it.media() }
             if (extra.isNotEmpty()) p.addMediaItems(insert, extra)
             if (resume && p.currentMediaItem?.mediaId == original && (connected() || app.vault.has(original.orEmpty()))) p.play()
         }
