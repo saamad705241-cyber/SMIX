@@ -47,9 +47,9 @@ val Accent = staticCompositionLocalOf { Gold }
 val Simple = staticCompositionLocalOf { false }
 val LocalDesk = staticCompositionLocalOf<Desk> { error("No player") }
 val LocalShelf = staticCompositionLocalOf { Library() }
-val Cut = RoundedCornerShape(21.dp)
+val Cut = RoundedCornerShape(20.dp)
 val Album = RoundedCornerShape(12.dp)
-val ShapeCard = RoundedCornerShape(26.dp)
+val ShapeCard = RoundedCornerShape(20.dp)
 
 @Composable fun Small(text: String, color: Color = Muted, modifier: Modifier = Modifier) {
     Text(text, modifier, color, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -137,9 +137,9 @@ fun clock(ms: Long): String {
                 if (back) {
                     25
                 } else if (name == "Listen Together") {
-                    27
+                    28
                 } else {
-                    32
+                    28
                 }
             )
         }

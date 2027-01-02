@@ -53,7 +53,7 @@ import kotlinx.coroutines.*
     val d = LocalDesk.current
     val a = Accent.current
     Row(
-        Modifier.padding(horizontal = 10.dp, vertical = 2.dp).clip(RoundedCornerShape(20.dp))
+        Modifier.padding(horizontal = 10.dp, vertical = 2.dp).clip(Cut)
             .background(if (active) a.copy(.14f) else Night.copy(.63f))
             .combinedClickable(onClick = onClick ?: { d.play(t) }, onLongClick = { d.preview = t })
             .padding(start = 9.dp, end = 3.dp, top = 7.dp, bottom = 7.dp),
@@ -103,7 +103,7 @@ import kotlinx.coroutines.*
 
 @Composable fun Rail(tracks: List<Track>, select: (Track) -> Unit) {
     val d = LocalDesk.current
-    LazyRow(contentPadding = PaddingValues(horizontal = 19.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         items(tracks, key = { it.id }) { song ->
             Column(Modifier.width(130.dp).clip(Album).combinedClickable(onClick = { select(song) }, onLongClick = { d.preview = song })) {
                 Art(song, Modifier.size(130.dp).rim(Album), Album, 320)
