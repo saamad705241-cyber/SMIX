@@ -56,7 +56,10 @@ class ScreenTest {
         assertTrue(intent.flags and android.content.Intent.FLAG_ACTIVITY_NEW_TASK != 0)
     }
 
-    @Test fun allScreensRenderWithOfflineFixtures() {
+    @Test fun allScreensRenderWithOfflineFixtures() = renderScreens(true)
+    @Test fun idleDestinations() = renderScreens(false)
+
+    private fun renderScreens(playing: Boolean) {
         // Drive vsync with idleFor so continuous animations cannot advance virtual time forever.
         org.robolectric.shadows.ShadowChoreographer.setPaused(true)
         org.robolectric.shadows.ShadowChoreographer.setFrameDelay(java.time.Duration.ofMillis(16))
@@ -67,14 +70,16 @@ class ScreenTest {
         d.testing = true
         d.welcome = false
         d.app.net.status.value = true
-        d.opts.set("match", false)
+        d.opts.set("match", true)
+        d.shelf.edit { it.copy(calm = true) }
         // Synthetic metadata only. No service, audio, account or remote calls.
         val titles = listOf("Blue Meridian", "Sundial", "Radio Bloom", "Night Ferry", "Linear Light", "West of April", "Slow Gold", "Sea Glass", "Hollow Moon", "Daybreak", "Plum Rain", "Night Letter", "Low Tide", "Red Sun", "Signals", "June Sky")
         val artists = listOf("Aster Vale", "North Forty", "Glass Letters", "Halcyon Bay", "Lake Elio", "Rose Radar")
         val tracks = List(titles.size) { Track("fixture$it", titles[it], artists[it % 6], jacket(activity.cacheDir, it), 200 + it) }
         app.station.value = tracks
-        d.now = tracks[0]
-        d.focus = d.now
+        d.now = if(playing) tracks[0] else null
+        d.running = playing
+        d.focus = tracks[0]
         d.queue = tracks.take(5).map {
             val item = it.media()
             item.buildUpon().setMediaMetadata(item.mediaMetadata.buildUpon().setArtworkUri(Uri.parse(it.image)).build()).build()
@@ -83,13 +88,13 @@ class ScreenTest {
         d.query = "Blue"
         d.orbitPool = tracks.drop(1)
         d.shelf.edit { it.copy(hearts = tracks.take(3)) }
-        activity.setContent { Studio(d) }
+
         val root = activity.window.decorView
         val looper = Shadows.shadowOf(Looper.getMainLooper())
-        val files = File("build/qa").apply { mkdirs() }
+        val files = File(if(playing) "build/playing" else "build/idle").apply { mkdirs() }
         val hashes = mutableSetOf<Int>()
-        val screens = listOf(Page.Home, Page.Roop, Page.Drive, Page.Charts, Page.Studio, Page.Search, Page.Orbit, Page.Library, Page.Player, Page.Queue, Page.Settings, Page.About, Page.Appearance, Page.LyricsOptions, Page.Content, Page.Equalizer, Page.PreferencesMusic, Page.Playback, Page.Room, Page.Lyrics, Page.Discover)
-        val cases = screens.map { it.name } + routes.indices.map { "MusicStudio$it" } + (1..4).map { "CoverTest$it" } + (0..9).map { "Setup" + it } + listOf("Offline", "Failure", "Empty", "Downloads", "Loading", "ActiveRoom", "Summary")
+        val screens = listOf(Page.Home, Page.Roop, Page.Drive, Page.Charts, Page.Studio, Page.Search, Page.Orbit, Page.Library, Page.Player, Page.Queue, Page.Settings, Page.About, Page.Appearance, Page.LyricsOptions, Page.Content, Page.Equalizer, Page.PreferencesMusic, Page.Playback, Page.Room, Page.Lyrics, Page.Discover, Page.Accounts, Page.Privacy, Page.Storage, Page.Devices, Page.Release, Page.Access, Page.Advanced, Page.Picks).filter { playing || it !in listOf(Page.Player, Page.Lyrics) }
+        val cases = screens.map { it.name } + routes.indices.map { "MusicStudio$it" } + (if (playing) (1..4).map { "CoverTest$it" } else emptyList()) + (0..9).map { "Setup" + it } + listOf("Offline", "Failure", "Empty", "Downloads", "Loading", "ActiveRoom", "Summary")
         for (name in cases) {
             val page = screens.find { it.name == name }
             d.welcome = name.startsWith("Setup")
@@ -142,9 +147,12 @@ class ScreenTest {
                     d.opts.set("region", "Brazil")
                 }
             }
-            repeat(if (page in listOf(Page.Home, Page.Orbit, Page.Player, Page.Queue)) 18 else 14) {
+            val content = ComposeView(activity)
+            activity.setContentView(content)
+            content.setContent { Studio(d) }
+            repeat(12) {
                 looper.idleFor(160, TimeUnit.MILLISECONDS)
-                Thread.sleep(100)
+                Thread.sleep(65)
             }
             looper.idleFor(320, TimeUnit.MILLISECONDS)
             assertTrue(root.width > 0 && root.height > 0)
@@ -156,6 +164,7 @@ class ScreenTest {
             assertTrue("Duplicate " + name, hashes.add(pixels.contentHashCode()))
             File(files, name + ".png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
             bitmap.recycle()
+            content.disposeComposition()
         }
         owner.pause().stop().destroy()
     }

@@ -215,7 +215,7 @@ internal fun instagram(d: Desk) {
             .heightIn(min = 48.dp).padding(horizontal = 15.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Glyph(mark, if (active) Accent.current else Iris)
+        Glyph(mark, if (active) Accent.current else Muted)
         Text(ui(title), Modifier.weight(1f).padding(horizontal = 14.dp), fontSize = 16.sp, color = if (active) Accent.current else Paper)
         if (detail.isNotEmpty()) Small(detail)
         Glyph(if (active) Mark.Check else Mark.Forward, Muted, 19.dp)
@@ -259,7 +259,7 @@ internal fun instagram(d: Desk) {
         }
 
         DialogType.Licenses -> {
-            val license by produceState("") { value = withContext(Dispatchers.IO) { d.app.assets.open("GPL-3.0.txt").bufferedReader().use { it.readText() } } }
+            val license by produceState("") { value = withContext(Dispatchers.IO) { listOf("Lucide-LICENSE.txt", "GPL-3.0.txt").joinToString("\n\n") { name -> d.app.assets.open(name).bufferedReader().use { it.readText() } } } }
             ModalBottomSheet(onDismissRequest = ::close, containerColor = Night) {
                 Subhead("GNU GPL v3")
                 Line("Export bundled source", Mark.Code, click = exporter(d, true))

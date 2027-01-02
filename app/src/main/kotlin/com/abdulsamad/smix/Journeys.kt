@@ -377,7 +377,7 @@ internal fun weekRecap(lib: Library, now: Long) = lib.events.filter { !it.skippe
                         var pick by remember { mutableIntStateOf(-1) }
                         Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             options.forEachIndexed { i, mood ->
-                                val shade = listOf(Gold, Iris, TonePeach)[i]
+                                val shade = lerp(Accent.current, Paper, i * .16f)
                                 val door = RoundedCornerShape(80.dp, 80.dp, 8.dp, 8.dp)
                                 Box(
                                     Modifier.weight(1f).aspectRatio(.54f).background(Brush.verticalGradient(listOf(shade.copy(.38f), Night)), door).rim(door).clip(door).clickable(enabled = !loading) {

@@ -306,7 +306,7 @@ class RoomLink(private val d: Desk, private val scope: CoroutineScope) {
             LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)) {
                 item {
                     Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(if (room.synced) "●  In sync" else "Syncing…", color = tints[2])
+                        Text(if (room.synced) "●  In sync" else "Syncing…", color = Accent.current)
                         Small(room.count.toString() + " listening")
                     }
                     Box(Modifier.fillMaxWidth().height(148.dp).clip(Cut)) {
@@ -321,7 +321,7 @@ class RoomLink(private val d: Desk, private val scope: CoroutineScope) {
                                 repeat(room.count) { i ->
                                     val scale = remember { Animatable(if (simple) 1f else .8f) }
                                     LaunchedEffect(i) { if (!simple) scale.animateTo(1f, tween(210)) }
-                                    Box(Modifier.size(38.dp).scale(scale.value).background(tints[i % 4], CircleShape), contentAlignment = Alignment.Center) { Text(if (i == 0) "H" else (i + 1).toString(), color = Ink, fontWeight = FontWeight.Bold) }
+                                    Box(Modifier.size(38.dp).scale(scale.value).background(Accent.current, CircleShape), contentAlignment = Alignment.Center) { Text(if (i == 0) "H" else (i + 1).toString(), color = Ink, fontWeight = FontWeight.Bold) }
                                 }
                             }
                         }

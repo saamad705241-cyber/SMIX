@@ -179,13 +179,13 @@ import kotlinx.coroutines.*
                     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         itemsIndexed(genres) { i, genre ->
                             Box(
-                                Modifier.size(142.dp, 86.dp).clip(Cut).background(Brush.linearGradient(listOf(lerp(Night, tints[i % 4], .38f), Night))).rim(Cut).clickable {
+                                Modifier.size(142.dp, 86.dp).clip(Cut).background(Brush.linearGradient(listOf(lerp(Night, Accent.current, .38f), Night))).rim(Cut).clickable {
                                     d.filter = "Songs"
                                     send(genre + " songs")
                                 },
                                 contentAlignment = Alignment.Center
                             ) {
-                                Box(Modifier.align(Alignment.TopEnd).padding(10.dp)) { Glyph(listOf(Mark.Note, Mark.Wave, Mark.Disc, Mark.Orbit)[i % 4], tints[i % 4].copy(.75f), 25.dp) }
+                                Box(Modifier.align(Alignment.TopEnd).padding(10.dp)) { Glyph(listOf(Mark.Note, Mark.Wave, Mark.Disc, Mark.Orbit)[i % 4], Accent.current.copy(.75f), 25.dp) }
                                 Title(genre, 16, Modifier.align(Alignment.BottomStart).padding(12.dp))
                             }
                         }
