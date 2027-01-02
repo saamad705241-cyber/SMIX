@@ -55,13 +55,13 @@ internal fun chartMatch(entry: ChartEntry, song: Track): Boolean {
 internal class TrendingFeed(context: Context, private val music: MusicSource) {
     private val data = AtomicFile(File(context.filesDir, "trending-feed.json"))
     private val matches = AtomicFile(File(context.filesDir, "trending-matches.json"))
-    private val lock = Mutex()
+    private companion object { val lock = Mutex(); val download = Mutex() }
     private val http = OkHttpClient.Builder().callTimeout(20, TimeUnit.SECONDS).build()
     suspend fun cached(): ChartSnapshot? = withContext(Dispatchers.IO) { runCatching { parseChart(data.readFully().toString(Charsets.UTF_8)) }.getOrNull() }
     suspend fun refresh(): ChartSnapshot = withContext(Dispatchers.IO) {
         http.newCall(Request.Builder().url(TRENDING_FEED).build()).execute().use { response ->
             if (!response.isSuccessful) throw IOException("Chart update is temporarily unavailable.")
-            val body = response.body ?: throw IOException("Empty chart response")
+            val body = response.body
             val bytes = body.byteStream().use { stream ->
                 val out = java.io.ByteArrayOutputStream()
                 val buffer = ByteArray(8192)
@@ -74,11 +74,17 @@ internal class TrendingFeed(context: Context, private val music: MusicSource) {
             }
             if (bytes.size > 1_000_000) throw IOException("Invalid chart response")
             val parsed = parseChart(bytes.toString(Charsets.UTF_8))
+            return@use download.withLock {
             val old = cached()
-            if (old != null && parsed.updated < old.updated) return@withContext old
+            if (old != null && parsed.updated < old.updated) return@withLock old
             write(data, bytes)
             parsed
+            }
         }
+    }
+    suspend fun saved(entry: ChartEntry): Track? = withContext(Dispatchers.IO) {
+        val key = entry.id + "|" + entry.title + "|" + entry.artist
+        lock.withLock { readMatches().optJSONArray(key)?.let { runCatching { it.track() }.getOrNull() } }?.takeIf { chartMatch(entry, it) }
     }
     suspend fun match(entry: ChartEntry): Track? = withContext(Dispatchers.IO) {
         val key = entry.id + "|" + entry.title + "|" + entry.artist

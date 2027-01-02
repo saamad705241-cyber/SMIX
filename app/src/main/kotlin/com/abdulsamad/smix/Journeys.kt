@@ -56,6 +56,9 @@ internal fun indiaChart(title: String): Boolean {
     val tab = snapshot?.tabs?.getOrNull(selected) ?: snapshot?.tabs?.firstOrNull()
     LaunchedEffect(tab, limit, refresh) {
         checked = 0
+        if (!d.testing) tab?.entries?.take(limit)?.forEach { entry ->
+            feed.saved(entry)?.let { resolved[entry.id] = it }
+        }
         if (!d.testing) tab?.entries?.take(limit)?.chunked(3)?.forEach { batch ->
             coroutineScope {
                 batch.map { entry -> async {
@@ -98,6 +101,14 @@ internal fun indiaChart(title: String): Boolean {
                 else if (entries.isNotEmpty() && entries.none { resolved.containsKey(it.id) }) item {
                     Hint("No confident matches available yet. Saved chart data is kept.")
                     MainButton("Retry matches") { refresh++ }
+                }
+                if (checked >= entries.size && entries.none { resolved.containsKey(it.id) } && (problem || !d.app.net.status.value)) {
+                    items(entries) { entry ->
+                        Column(Modifier.padding(horizontal=20.dp, vertical=8.dp)) {
+                            Title(entry.rank.toString() + "  " + entry.title, 16)
+                            Small(entry.artist + " · Connect to match")
+                        }
+                    }
                 }
                 if (tab != null && limit < tab.entries.size && checked >= entries.size) item {
                     LaunchedEffect(limit) { limit += 12 }
