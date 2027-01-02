@@ -123,7 +123,7 @@ internal fun instagram(d: Desk) {
                 val songs = weekRecap(lib, System.currentTimeMillis())
                 if (songs.isEmpty()) d.info = "No history in the last seven days" else shareCard(d, "My week in music", songs.size.toString() + " different songs", songs.take(5).mapIndexed { i, t -> (i + 1).toString() + ". " + t.title.take(34) }.joinToString("\n"))
             }
-            Key(Mark.Roop, "Music studio") {
+            Key(Mark.Disc, "Music studio") {
                 d.studio = ""
                 d.go(Page.Studio)
             }

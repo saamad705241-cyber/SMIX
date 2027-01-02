@@ -174,7 +174,7 @@ val tints = listOf(Gold, TonePink, ToneGreen, ToneBlue)
     BackHandler(!d.welcome && (d.page != Page.Home || d.sheet != null)) { d.back() }
     CompositionLocalProvider(LocalPalette provides themeFor(accent)) {
     MaterialExpressiveTheme(colorScheme = darkColorScheme(primary = accent, onPrimary = Ink, surface = Night, onSurface = Paper, onSurfaceVariant = Muted, surfaceContainer = Night, surfaceContainerHigh = Glass, surfaceContainerHighest = Glass, secondary = accent, onSecondary = Ink, primaryContainer = Glass, onPrimaryContainer = Paper, background = Ink, onBackground = Paper, secondaryContainer=Glass, onSecondaryContainer=Paper, surfaceVariant=Glass, outlineVariant=Hair, surfaceContainerLow=Night, surfaceContainerLowest=Ink, tertiary=accent)) {
-        CompositionLocalProvider(Accent provides accent, Simple provides simple, LocalContentColor provides Paper, LocalDesk provides d, LocalShelf provides lib) {
+        CompositionLocalProvider(Accent provides accent, LocalIconVariant provides d.opts.on("alternateIcons", false), Simple provides simple, LocalContentColor provides Paper, LocalDesk provides d, LocalShelf provides lib) {
             val edge = false
             Box(Modifier.fillMaxSize().background(Ink)) {
                 if (!d.welcome) {

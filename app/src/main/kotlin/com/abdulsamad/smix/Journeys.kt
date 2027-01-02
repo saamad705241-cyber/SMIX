@@ -161,7 +161,7 @@ private val purpose = listOf("Three mystery doors", "Today’s pick", "Listen wi
 
 @Composable fun StudioEntry(d: Desk) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf("Music studio" to Mark.Roop, "Trending" to Mark.Wave).forEachIndexed { i, (name, m) ->
+        listOf("Music studio" to Mark.Disc, "Trending" to Mark.Trending).forEachIndexed { i, (name, m) ->
             Row(
                 Modifier.weight(1f).heightIn(min = 59.dp).background(if (i == 0) Accent.current.copy(.15f) else Glass, Cut).rim(Cut).clip(Cut).clickable {
                     if (i == 0) {

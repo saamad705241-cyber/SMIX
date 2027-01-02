@@ -184,6 +184,7 @@ fun Track.trusted(): Boolean {
                 Page.Settings -> Directory(d)
 
                 Page.Appearance -> {
+                    Pref("Mixer & flame icons", Mark.Disc, "alternateIcons", false, "Switch between Record & arrow and Mixer & flame.")
                     Line("Roop", Mark.Roop, p.get("roop", "Sitara")) { d.go(Page.Roop) }
                     d.now?.let { Mini(it, true) }
                     val match = p.on("match", true)
