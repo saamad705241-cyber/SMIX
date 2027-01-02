@@ -170,50 +170,13 @@ class MusicSource(private val context: Context) {
         }.awaitAll().flatten().distinctBy { it.id }
     }
 
-    // Only use the official chart feed. Never manufacture rankings from search results.
-    suspend fun indiaWeekly(): List<Track> = withContext(Dispatchers.IO) {
-        val http = HttpClient(OkHttp) {
-            install(ContentNegotiation) {
-                json(
-                    Json {
-                        ignoreUnknownKeys = true
-                        explicitNulls = false
-                        isLenient = true
-                    }
-                )
-            }
-            install(HttpTimeout) { requestTimeoutMillis = 15000 }
-        }
-        val client = InnerTube(http)
-        client.locale = com.metrolist.innertubex.models.YouTubeLocale("IN", "en")
-        try {
-            val chart = client.charts()
-            val entry = chart.sections.flatMap { it.items }.filterIsInstance<PlaylistItem>().firstOrNull { indiaChart(it.title) }
-            if (entry != null) {
-                val page = client.playlistPage(entry.playlistId) ?: return@withContext emptyList()
-                if (!indiaChart(page.playlist.title)) return@withContext emptyList()
-                val items = page.items.items.toMutableList()
-                var cursor = page.items.continuation
-                val seen = hashSetOf<PageContinuation>()
-                while (items.size < 100 && seen.size < 5) {
-                    val token = cursor ?: break
-                    if (!seen.add(token)) break
-                    val more = try {
-                        client.moreItems(token)
-                    } catch (e: Exception) {
-                        ensureActive()
-                        break
-                    }
-                    items.addAll(more.items)
-                    cursor = more.continuation
-                }
-                items.take(100).takeWhile { it is SongItem }.flatMap { listOf(it).tracks() }
-            } else {
-                chart.sections.firstOrNull { indiaChart(it.title.orEmpty()) }?.items.orEmpty().take(100).takeWhile { it is SongItem }.flatMap { listOf(it).tracks() }
-            }
-        } finally {
-            http.close()
-        }
+    // Home uses the same published chart and conservative matcher as Trending.
+    suspend fun indiaWeekly(): List<Track> = supervisorScope {
+        val feed = TrendingFeed(context, this@MusicSource)
+        val chart = feed.cached() ?: try { feed.refresh() } catch (e: Exception) { ensureActive(); return@supervisorScope emptyList() }
+        chart.tabs.first().entries.take(8).map { entry -> async {
+            try { withTimeoutOrNull(8000) { feed.match(entry) } } catch (e: Exception) { ensureActive(); null }
+        } }.awaitAll().filterNotNull().distinctBy { it.id }
     }
     suspend fun neighbors(id: String) = withContext(Dispatchers.IO) {
         tube.watchQueue(videoId = id, playlistId = "RDAMVM" + id).items.items.tracks().filterNot { it.id == id }

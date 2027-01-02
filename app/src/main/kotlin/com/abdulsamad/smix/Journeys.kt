@@ -37,37 +37,71 @@ internal fun indiaChart(title: String): Boolean {
 }
 
 @Composable fun Charts(d: Desk) {
-    var retry by remember { mutableIntStateOf(0) }
-    val rows by produceState<List<Track>?>(null, retry) {
-        value = null
-        value = if (d.testing) {
-            emptyList()
-        } else {
-            try {
-                d.app.source.indiaWeekly()
-            } catch (e: Exception) {
-                ensureActive()
-                emptyList()
+    val feed = remember(d.app) { TrendingFeed(d.app, d.app.source) }
+    var snapshot by remember { mutableStateOf<ChartSnapshot?>(null) }
+    var refresh by remember { mutableIntStateOf(0) }
+    var loading by remember { mutableStateOf(true) }
+    var problem by remember { mutableStateOf(false) }
+    var selected by remember { mutableIntStateOf(0) }
+    var limit by remember(selected) { mutableIntStateOf(12) }
+    val resolved = remember { mutableStateMapOf<String, Track>() }
+    var checked by remember { mutableIntStateOf(0) }
+    LaunchedEffect(refresh) {
+        loading = true
+        if (snapshot == null) snapshot = feed.cached()
+        problem = false
+        try { if (!d.testing) snapshot = feed.refresh() } catch (e: Exception) { ensureActive(); problem = true }
+        loading = false
+    }
+    val tab = snapshot?.tabs?.getOrNull(selected) ?: snapshot?.tabs?.firstOrNull()
+    LaunchedEffect(tab, limit, refresh) {
+        checked = 0
+        if (!d.testing) tab?.entries?.take(limit)?.chunked(3)?.forEach { batch ->
+            coroutineScope {
+                batch.map { entry -> async {
+                    try { feed.match(entry)?.let { resolved[entry.id] = it } } catch (e: Exception) { ensureActive() }
+                } }.awaitAll()
             }
+            checked += batch.size
         }
     }
     Column(Modifier.fillMaxSize()) {
-        Top("Trending", "YouTube Charts India · Weekly Top Songs", true)
-        val tracks = rows
-        when {
-            tracks == null -> Skeleton()
-
-            tracks.isEmpty() -> {
-                Hint("The source didn’t return a verified India weekly chart.")
-                MainButton("Retry") { retry++ }
+        Top("Trending", back = true)
+        snapshot?.let { chart ->
+            ScrollableTabRow(selectedTabIndex = selected.coerceAtMost(chart.tabs.lastIndex), edgePadding = 16.dp) {
+                chart.tabs.forEachIndexed { index, item -> Tab(selected == index, onClick = { selected = index }, text = { Text(item.name) }) }
             }
-
-            else -> LazyColumn(contentPadding = PaddingValues(bottom = 34.dp)) {
-                itemsIndexed(tracks) { i, t ->
+            val date = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT).format(java.util.Date.from(chart.updated))
+            Text("Updated " + date + " · " + tab?.source.orEmpty(), Modifier.padding(horizontal = 16.dp, vertical = 8.dp), color = Muted, fontSize = 12.sp)
+            if (problem || chart.updated.isBefore(java.time.Instant.now().minusSeconds(86400))) {
+                Text("Showing the last saved chart. Pull to refresh.", Modifier.padding(horizontal = 16.dp), color = Muted)
+            }
+        }
+        androidx.compose.material3.pulltorefresh.PullToRefreshBox(isRefreshing = loading, onRefresh = { refresh++ }, modifier = Modifier.weight(1f)) {
+            val entries = tab?.entries.orEmpty().take(limit)
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 160.dp)) {
+                if (snapshot == null) item {
+                    if (loading) Skeleton() else { Hint("Couldn't update Trending. Check your connection."); MainButton("Retry") { refresh++ } }
+                }
+                if (tab != null && tab.entries.isEmpty()) item { Hint("No new releases in this chart yet.") }
+                items(entries.filter { resolved.containsKey(it.id) }, key = { it.id }) { entry ->
+                    val track = resolved.getValue(entry.id)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text((i + 1).toString(), Modifier.width(40.dp), color = Accent.current, textAlign = TextAlign.End, fontWeight = FontWeight.Bold)
-                        Box(Modifier.weight(1f)) { SongRow(t, onClick = { d.play(t, tracks, from = "Trending") }) }
+                        Column(Modifier.width(52.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(entry.rank.toString(), color = Accent.current, fontWeight = FontWeight.Bold)
+                            Text(when { entry.movement == null -> "NEW"; entry.movement > 0 -> "↑" + entry.movement; entry.movement < 0 -> "↓" + -entry.movement; else -> "—" }, fontSize = 10.sp, color = Muted)
+                        }
+                        Box(Modifier.weight(1f)) { SongRow(track, onClick = { d.play(track, tab!!.entries.mapNotNull { resolved[it.id] }, from = tab.name) }) }
                     }
+                }
+                if (checked < entries.size) item { LinearProgressIndicator(Modifier.fillMaxWidth().padding(24.dp)); Hint("Matching songs by title and artist…") }
+                else if (entries.isNotEmpty() && entries.none { resolved.containsKey(it.id) }) item {
+                    Hint("No confident matches available yet. Saved chart data is kept.")
+                    MainButton("Retry matches") { refresh++ }
+                }
+                if (tab != null && limit < tab.entries.size && checked >= entries.size) item {
+                    LaunchedEffect(limit) { limit += 12 }
+                    Spacer(Modifier.height(48.dp))
                 }
             }
         }
