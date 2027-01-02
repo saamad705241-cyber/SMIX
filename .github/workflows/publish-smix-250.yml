@@ -16,6 +16,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
+      - name: Check out verified release assets
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            release
+          fetch-depth: 1
       - name: Verify the two artifacts, upload to a draft and publish v2.5.0
         shell: bash
         env:
@@ -23,16 +30,9 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          cd "$RUNNER_TEMP"
+          cd "$GITHUB_WORKSPACE/release"
           target='67a544862002e3f1653ab4328507853bf1bbcf8d'
           [[ "$(gh api "repos/$GH_REPO/git/ref/heads/release-2.5.0" --jq .object.sha)" = "$target" ]]
-          get_asset() {
-            gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/release/$1?ref=$GITHUB_SHA" >"$1"
-          }
-          get_asset part0
-          get_asset part1
-          get_asset part2
-          get_asset 'SMIX-2.5.0-Source.zip'
           cat part0 part1 part2 > 'SMIX-2.5.0.apk'
           cat >SHA256SUMS <<'DIGESTS'
           9e39f07768130bbcd2bc8216a6ef62988a60ffe37fe8dfa9a28d17b2513e3f72  SMIX-2.5.0.apk
