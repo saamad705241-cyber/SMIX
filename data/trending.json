@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "updatedAt": "2027-01-02T15:44:37+00:00",
-  "generatedAt": "2027-01-02T15:44:37.949817+00:00",
+  "updatedAt": "2027-01-02T15:46:22+00:00",
+  "generatedAt": "2027-01-02T15:46:22.969917+00:00",
   "top": {
     "source": "Apple Music · India",
     "songs": [
@@ -11,7 +11,7 @@
         "artist": "Karan Aujla & MXRCI",
         "releaseDate": "2026-09-25",
         "rank": 1,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6814002652",
@@ -19,7 +19,7 @@
         "artist": "Karan Aujla & MXRCI",
         "releaseDate": "2026-09-25",
         "rank": 2,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6838298913",
@@ -27,7 +27,7 @@
         "artist": "Cheema Y & Gur Sidhu",
         "releaseDate": "2026-11-27",
         "rank": 3,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1658012467",
@@ -35,7 +35,7 @@
         "artist": "Karan Aujla",
         "releaseDate": "2022-11-24",
         "rank": 4,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1858961217",
@@ -43,7 +43,7 @@
         "artist": "Shashwat Sachdev, Arijit Singh, Irshad Kamil & Armaan Khan",
         "releaseDate": "2025-12-05",
         "rank": 5,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1753101077",
@@ -51,7 +51,7 @@
         "artist": "Karan Aujla",
         "releaseDate": "2024-06-26",
         "rank": 6,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6824423330",
@@ -59,7 +59,7 @@
         "artist": "Paal Dabba",
         "releaseDate": "2026-10-24",
         "rank": 7,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6829145293",
@@ -67,7 +67,7 @@
         "artist": "Sachin-Jigar, Arijit Singh, Ed Sheeran, Madhubanti Bagchi & Kumaar",
         "releaseDate": "2026-11-03",
         "rank": 8,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6816387183",
@@ -75,7 +75,7 @@
         "artist": "Niyam",
         "releaseDate": "2026-10-15",
         "rank": 9,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6854801517",
@@ -83,7 +83,7 @@
         "artist": "Vishal Mishra & Anantha Sriram",
         "releaseDate": "2027-01-01",
         "rank": 10,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6819312875",
@@ -91,7 +91,7 @@
         "artist": "Rito Riba & Siddhant Kaushal",
         "releaseDate": "2026-10-16",
         "rank": 11,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6804643315",
@@ -99,7 +99,7 @@
         "artist": "Sai Abhyankkar, Nargis Teji, Asma Teji & Vivek",
         "releaseDate": "2026-08-24",
         "rank": 12,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6824473553",
@@ -107,7 +107,7 @@
         "artist": "Sai Abhyankkar, Tippu & Arun Srinivasan",
         "releaseDate": "2026-10-19",
         "rank": 13,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6832237877",
@@ -115,7 +115,7 @@
         "artist": "Sai Abhyankkar & Thamizh Aadhavan",
         "releaseDate": "2026-11-08",
         "rank": 14,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1829591983",
@@ -123,7 +123,7 @@
         "artist": "Karan Aujla & Ikky",
         "releaseDate": "2025-08-22",
         "rank": 15,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1752427648",
@@ -131,7 +131,7 @@
         "artist": "Sachin-Jigar, Arijit Singh & Amitabh Bhattacharya",
         "releaseDate": "2024-06-01",
         "rank": 16,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6840976922",
@@ -139,7 +139,7 @@
         "artist": "Karan Aujla & Ikky",
         "releaseDate": "2023-08-17",
         "rank": 17,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6838298911",
@@ -147,7 +147,7 @@
         "artist": "Cheema Y & Gur Sidhu",
         "releaseDate": "2026-11-27",
         "rank": 18,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1275543935",
@@ -155,7 +155,7 @@
         "artist": "Hariharan",
         "releaseDate": "1992-01-01",
         "rank": 19,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1831237608",
@@ -163,7 +163,7 @@
         "artist": "Anuv Jain",
         "releaseDate": "2025-08-20",
         "rank": 20,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1745062759",
@@ -171,7 +171,7 @@
         "artist": "Karan Aujla & MXRCI",
         "releaseDate": "2024-05-17",
         "rank": 21,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1829591922",
@@ -179,7 +179,7 @@
         "artist": "Karan Aujla & Ikky",
         "releaseDate": "2025-08-22",
         "rank": 22,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6838299173",
@@ -187,7 +187,7 @@
         "artist": "Cheema Y & Gur Sidhu",
         "releaseDate": "2026-11-27",
         "rank": 23,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6830559550",
@@ -195,7 +195,7 @@
         "artist": "Bintu Pabra & Manisha Sharma",
         "releaseDate": "2026-11-11",
         "rank": 24,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1819981707",
@@ -203,7 +203,7 @@
         "artist": "Karan Aujla & Ikky",
         "releaseDate": "2025-06-17",
         "rank": 25,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6782573111",
@@ -211,7 +211,7 @@
         "artist": "Karan Aujla & MXRCI",
         "releaseDate": "2026-06-21",
         "rank": 26,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1779786209",
@@ -219,7 +219,7 @@
         "artist": "Karan Aujla & Jay Trak",
         "releaseDate": "2024-11-15",
         "rank": 27,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1854466376",
@@ -227,7 +227,7 @@
         "artist": "Navjot Ahuja",
         "releaseDate": "2025-12-03",
         "rank": 28,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1653219849",
@@ -235,7 +235,7 @@
         "artist": "Arijit Singh, Sachin-Jigar & Amitabh Bhattacharya",
         "releaseDate": "2022-11-05",
         "rank": 29,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1839416338",
@@ -243,7 +243,7 @@
         "artist": "Navaan Sandhu",
         "releaseDate": "2025-09-19",
         "rank": 30,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1468448742",
@@ -251,7 +251,7 @@
         "artist": "Arijit Singh",
         "releaseDate": "2019-05-31",
         "rank": 31,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6828014155",
@@ -259,7 +259,7 @@
         "artist": "Abeer Arora",
         "releaseDate": "2026-10-27",
         "rank": 32,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "673521359",
@@ -267,7 +267,7 @@
         "artist": "Vishal & Shekhar, KK & Shilpa Rao",
         "releaseDate": "2008-07-05",
         "rank": 33,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1881837853",
@@ -275,7 +275,7 @@
         "artist": "Sai Abhyankkar, Shruti Haasan & Vivek",
         "releaseDate": "2026-03-05",
         "rank": 34,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6817733637",
@@ -283,7 +283,7 @@
         "artist": "Anirudh Ravichander & Super Subu",
         "releaseDate": "2026-09-29",
         "rank": 35,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1885907881",
@@ -291,7 +291,7 @@
         "artist": "Shashwat Sachdev, Jasmine Sandlas & Satinder Sartaaj",
         "releaseDate": "2026-03-17",
         "rank": 36,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6838298915",
@@ -299,7 +299,7 @@
         "artist": "Cheema Y & Gur Sidhu",
         "releaseDate": "2026-11-27",
         "rank": 37,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6769094197",
@@ -307,7 +307,7 @@
         "artist": "Cheema Y & Gur Sidhu",
         "releaseDate": "2026-05-21",
         "rank": 38,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1842069636",
@@ -315,7 +315,7 @@
         "artist": "Pritam & Mohit Chauhan",
         "releaseDate": "2009-07-31",
         "rank": 39,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1267390213",
@@ -323,7 +323,7 @@
         "artist": "Pritam & Arijit Singh",
         "releaseDate": "2017-07-26",
         "rank": 40,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1858961581",
@@ -331,7 +331,7 @@
         "artist": "Shashwat Sachdev, Afsana Khan, Irshad Kamil & Reble",
         "releaseDate": "2025-12-05",
         "rank": 41,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6797860184",
@@ -339,7 +339,7 @@
         "artist": "Jxggi, Dishant & Sickboi",
         "releaseDate": "2026-08-20",
         "rank": 42,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1134725347",
@@ -347,7 +347,7 @@
         "artist": "Pritam & Mohit Chauhan",
         "releaseDate": "2007-09-18",
         "rank": 43,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6785497626",
@@ -355,7 +355,7 @@
         "artist": "Banjaare & Roni",
         "releaseDate": "2026-07-09",
         "rank": 44,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1885907879",
@@ -363,7 +363,7 @@
         "artist": "Shashwat Sachdev & Khan Saab",
         "releaseDate": "2026-03-17",
         "rank": 45,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1167416565",
@@ -371,7 +371,7 @@
         "artist": "Mithoon",
         "releaseDate": "2016-09-13",
         "rank": 46,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6795543551",
@@ -379,7 +379,7 @@
         "artist": "Sai Abhyankkar & Rokesh",
         "releaseDate": "2026-07-28",
         "rank": 47,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6831184295",
@@ -387,7 +387,7 @@
         "artist": "Praagya & Jvstsayin",
         "releaseDate": "2026-11-18",
         "rank": 48,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6786654320",
@@ -395,7 +395,7 @@
         "artist": "ARJN, KDS, FIFTY4 & Shreya Ghoshal",
         "releaseDate": "2026-07-01",
         "rank": 49,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1829591986",
@@ -403,7 +403,7 @@
         "artist": "Karan Aujla & Ikky",
         "releaseDate": "2025-08-22",
         "rank": 50,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1581006912",
@@ -411,7 +411,7 @@
         "artist": "Diljit Dosanjh",
         "releaseDate": "2021-08-21",
         "rank": 51,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6817733628",
@@ -419,7 +419,7 @@
         "artist": "Deepthi Suresh, Anirudh Ravichander & Super Subu",
         "releaseDate": "2026-09-30",
         "rank": 52,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1879493592",
@@ -427,7 +427,7 @@
         "artist": "Banjaare",
         "releaseDate": "2026-01-23",
         "rank": 53,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1070912818",
@@ -435,7 +435,7 @@
         "artist": "Pritam, Tochi Raina & Rekha Bhardwaj",
         "releaseDate": "2013-03-30",
         "rank": 54,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1826025330",
@@ -443,7 +443,7 @@
         "artist": "Anirudh Ravichander, Sublahshini, Asal Kolaar & Vishnu Edavan",
         "releaseDate": "2025-07-11",
         "rank": 55,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1478998926",
@@ -451,7 +451,7 @@
         "artist": "Arijit Singh, Shilpa Rao & Vishal & Shekhar",
         "releaseDate": "2019-09-05",
         "rank": 56,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1824400209",
@@ -459,7 +459,7 @@
         "artist": "The Rish & Jubin Nautiyal",
         "releaseDate": "2025-06-10",
         "rank": 57,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1648624479",
@@ -467,7 +467,7 @@
         "artist": "AP Dhillon",
         "releaseDate": "2022-10-07",
         "rank": 58,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6826504729",
@@ -475,7 +475,7 @@
         "artist": "Daddy Yankee & Diljit Dosanjh",
         "releaseDate": "2026-10-30",
         "rank": 59,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1825572382",
@@ -483,7 +483,7 @@
         "artist": "Noor Chahal",
         "releaseDate": "2025-07-22",
         "rank": 60,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1875907951",
@@ -491,7 +491,7 @@
         "artist": "Karan Aujla & MXRCI",
         "releaseDate": "2026-02-18",
         "rank": 61,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6838218699",
@@ -499,7 +499,7 @@
         "artist": "Sai Abhyankkar & Thamizh Aadhavan",
         "releaseDate": "2026-11-23",
         "rank": 62,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1348996917",
@@ -507,7 +507,7 @@
         "artist": "Arijit Singh",
         "releaseDate": "2018-02-14",
         "rank": 63,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6834208201",
@@ -515,7 +515,7 @@
         "artist": "Outstation",
         "releaseDate": "2026-11-19",
         "rank": 64,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6838299163",
@@ -523,7 +523,7 @@
         "artist": "Cheema Y & Gur Sidhu",
         "releaseDate": "2026-11-27",
         "rank": 65,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1829591995",
@@ -531,7 +531,7 @@
         "artist": "Karan Aujla & Ikky",
         "releaseDate": "2025-08-01",
         "rank": 66,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6804657226",
@@ -539,7 +539,7 @@
         "artist": "Jasmine Sandlas & Mofusion",
         "releaseDate": "2024-12-11",
         "rank": 67,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1858961566",
@@ -547,7 +547,7 @@
         "artist": "Shashwat Sachdev & Simran Choudhary",
         "releaseDate": "2025-12-05",
         "rank": 68,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1782109856",
@@ -555,7 +555,7 @@
         "artist": "Rasraj Ji Maharaj",
         "releaseDate": "2023-04-04",
         "rank": 69,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6831048833",
@@ -563,7 +563,7 @@
         "artist": "Sushin Shyam, Gana Bala & Rajpriyan",
         "releaseDate": "2026-10-19",
         "rank": 70,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1796165815",
@@ -571,7 +571,7 @@
         "artist": "Cheema Y & Gur Sidhu",
         "releaseDate": "2025-02-19",
         "rank": 71,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1468448741",
@@ -579,7 +579,7 @@
         "artist": "Vishal Mishra",
         "releaseDate": "2019-06-13",
         "rank": 72,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6838299185",
@@ -587,7 +587,7 @@
         "artist": "Cheema Y & Gur Sidhu",
         "releaseDate": "2026-11-27",
         "rank": 73,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1123241858",
@@ -595,7 +595,7 @@
         "artist": "Mohit Chauhan",
         "releaseDate": "2011-09-30",
         "rank": 74,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1537035416",
@@ -603,7 +603,7 @@
         "artist": "Atif Aslam & Shreya Ghoshal",
         "releaseDate": "2010-01-01",
         "rank": 75,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6794313992",
@@ -611,7 +611,7 @@
         "artist": "Siri Xander & Arra Aria Khayal",
         "releaseDate": "2026-07-30",
         "rank": 76,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6850304203",
@@ -619,7 +619,7 @@
         "artist": "Sachin-Jigar, Arijit Singh, Ed Sheeran, Madhubanti Bagchi & Kumaar",
         "releaseDate": "2026-12-21",
         "rank": 77,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6840033877",
@@ -627,7 +627,7 @@
         "artist": "Sachin-Jigar, Boney M., Arijit Singh, Shilpa Rao & Kumaar",
         "releaseDate": "2026-11-27",
         "rank": 78,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1540255874",
@@ -635,7 +635,7 @@
         "artist": "Pritam & Arijit Singh",
         "releaseDate": "2020-10-22",
         "rank": 79,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1858961214",
@@ -643,7 +643,7 @@
         "artist": "Shashwat Sachdev, Shahzad Ali, Subhadeep Das Chowdhury, Armaan Khan, Irshad Kamil, Roshan & Sahir Ludhianvi",
         "releaseDate": "2025-12-05",
         "rank": 80,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1858961209",
@@ -651,7 +651,7 @@
         "artist": "Shashwat Sachdev, Hanumankind, Jasmine Sandlas, Sudhir Yaduvanshi, Charanjit Ahuja, Muhammad Sadiq, Ranjit Kaur & Babu Singh Maan",
         "releaseDate": "2025-10-15",
         "rank": 81,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1721543292",
@@ -659,7 +659,7 @@
         "artist": "Aditya Rikhari",
         "releaseDate": "2023-12-19",
         "rank": 82,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1440871420",
@@ -667,7 +667,7 @@
         "artist": "The Weeknd",
         "releaseDate": "2016-09-21",
         "rank": 83,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1537031094",
@@ -675,7 +675,7 @@
         "artist": "Atif Aslam & Pritam",
         "releaseDate": "2008-01-25",
         "rank": 84,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6836419941",
@@ -683,7 +683,7 @@
         "artist": "Duryodhan Rana & Hiten",
         "releaseDate": "2026-11-20",
         "rank": 85,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6842324448",
@@ -691,7 +691,7 @@
         "artist": "Sintaa & Xtacy",
         "releaseDate": "2026-12-05",
         "rank": 86,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1169015785",
@@ -699,7 +699,7 @@
         "artist": "Pritam & Arijit Singh",
         "releaseDate": "2016-09-29",
         "rank": 87,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6812756870",
@@ -707,7 +707,7 @@
         "artist": "Maan Panu & Tav",
         "releaseDate": "2026-09-29",
         "rank": 88,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6838299283",
@@ -715,7 +715,7 @@
         "artist": "Cheema Y & Gur Sidhu",
         "releaseDate": "2026-11-27",
         "rank": 89,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6817733410",
@@ -723,7 +723,7 @@
         "artist": "Anirudh Ravichander, Super Subu, M.S Krsna & HEISENBERG",
         "releaseDate": "2026-09-25",
         "rank": 90,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1174924385",
@@ -731,7 +731,7 @@
         "artist": "Pritam, Amit Mishra & Shilpa Rao",
         "releaseDate": "2016-09-16",
         "rank": 91,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1635014240",
@@ -739,7 +739,7 @@
         "artist": "Pritam, Arijit Singh & Amitabh Bhattacharya",
         "releaseDate": "2022-07-17",
         "rank": 92,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6815217781",
@@ -747,7 +747,7 @@
         "artist": "Saurav Srisan & Tanisha Gnanavel",
         "releaseDate": "2026-07-22",
         "rank": 93,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1824400210",
@@ -755,7 +755,7 @@
         "artist": "Vishal Mishra, Hansika Pareek & Raj Shekhar",
         "releaseDate": "2025-06-17",
         "rank": 94,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1826786269",
@@ -763,7 +763,7 @@
         "artist": "Sidhu Moose Wala",
         "releaseDate": "2022-04-25",
         "rank": 95,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6838218698",
@@ -771,7 +771,7 @@
         "artist": "Sai Abhyankkar, Tippu & Arun Srinivasan",
         "releaseDate": "2026-11-23",
         "rank": 96,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6809412195",
@@ -779,7 +779,7 @@
         "artist": "Khasa Aala Chahar & Manya Yadav",
         "releaseDate": "2026-09-11",
         "rank": 97,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "1070912815",
@@ -787,7 +787,7 @@
         "artist": "Pritam & Arijit Singh",
         "releaseDate": "2013-03-30",
         "rank": 98,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6840976627",
@@ -795,7 +795,7 @@
         "artist": "Karan Aujla & Ikky",
         "releaseDate": "2023-08-18",
         "rank": 99,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6769824836",
@@ -803,7 +803,7 @@
         "artist": "Anirudh Ravichander",
         "releaseDate": "2026-05-16",
         "rank": 100,
-        "movement": null
+        "movement": 0
       }
     ]
   },
@@ -816,7 +816,7 @@
         "artist": "Vishal Mishra & Anantha Sriram",
         "releaseDate": "2027-01-01",
         "rank": 1,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6850304203",
@@ -824,7 +824,7 @@
         "artist": "Sachin-Jigar, Arijit Singh, Ed Sheeran, Madhubanti Bagchi & Kumaar",
         "releaseDate": "2026-12-21",
         "rank": 2,
-        "movement": null
+        "movement": 0
       },
       {
         "id": "6842324448",
@@ -832,7 +832,7 @@
         "artist": "Sintaa & Xtacy",
         "releaseDate": "2026-12-05",
         "rank": 3,
-        "movement": null
+        "movement": 0
       }
     ]
   },
