@@ -1,5 +1,5 @@
 /* Copyright (C) 2026 Abdul Samad. SPDX-License-Identifier: GPL-3.0-only */
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class, ExperimentalSharedTransitionApi::class)
 
 package com.abdulsamad.smix
 
@@ -186,7 +186,11 @@ private object Star : Shape {
 @Composable fun Roop(d: Desk) {
     val p = d.opts
     d.now?.let { t ->
-        Box(Modifier.fillMaxWidth().height(208.dp).padding(8.dp)) { Cover(d, t, p.get("roop", sleeves.first())) }
+        // A preview may live in a dialog window. Shared elements must never cross layout roots,
+        // and a preview must not compete with the real player for the "current" artwork key.
+        CompositionLocalProvider(LocalStage provides null, LocalPage provides null) {
+            Box(Modifier.fillMaxWidth().height(208.dp).padding(8.dp)) { Cover(d, t, p.get("roop", sleeves.first())) }
+        }
         Row(Modifier.padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
             Title(t.title, 18, Modifier.weight(1f))
             Key(if (d.running) Mark.Pause else Mark.Play, "Play or pause", action = d::toggle)
