@@ -1,0 +1,71 @@
+name: Publish verified SMIX 2.5.0
+on:
+  push:
+    branches: ['publish-smix-v2.5.0']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: smix-publish-v2.5.0
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'saamad705241-cyber/SMIX' && github.ref == 'refs/heads/publish-smix-v2.5.0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify the two artifacts, upload to a draft and publish v2.5.0
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          target='67a544862002e3f1653ab4328507853bf1bbcf8d'
+          [[ "$(gh api "repos/$GH_REPO/git/ref/heads/release-2.5.0" --jq .object.sha)" = "$target" ]]
+          get_asset() {
+            gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/release/$1?ref=$GITHUB_SHA" >"$1"
+          }
+          get_asset part0
+          get_asset part1
+          get_asset part2
+          get_asset 'SMIX-2.5.0-Source.zip'
+          cat part0 part1 part2 > 'SMIX-2.5.0.apk'
+          cat >SHA256SUMS <<'DIGESTS'
+          9e39f07768130bbcd2bc8216a6ef62988a60ffe37fe8dfa9a28d17b2513e3f72  SMIX-2.5.0.apk
+          08343fb8b9e7aef77025029c08bcb3b25ed9d059a53b2f11298b12c93c722167  SMIX-2.5.0-Source.zip
+          DIGESTS
+          sha256sum -c SHA256SUMS
+          unzip -p 'SMIX-2.5.0.apk' assets/SMIX-Source.zip | cmp - 'SMIX-2.5.0-Source.zip'
+          cat >notes.md <<'NOTES'
+          ## SMIX 2.5.0 • Android
+          
+          - Audio-only player with five cover styles, five seek bars, a live style preview and a combined queue and lyrics sheet. Video mode has been removed.
+          - Refreshed Home, search, library and floating navigation.
+          - Eight Music Studio experiences, including daily picks, saved song moments and mood journeys.
+          - Drive Mode, song previews, song alarms, optional crossfade, weekly cards and playback preferences.
+          
+          **Install or update:** Download `SMIX-2.5.0.apk` below. On SMIX 2.4.1 choose **Update**, not uninstall. Version code 50. The matching editable project is attached separately as `SMIX-2.5.0-Source.zip`.
+          
+          **Checks:** 37 automated tests passed. The release signing certificate and app ID match 2.4.1. Installation and playback on a physical Android device, background alarms and live India chart availability have not been verified.
+          
+          **SHA-256**
+          
+          - `SMIX-2.5.0.apk` — `9e39f07768130bbcd2bc8216a6ef62988a60ffe37fe8dfa9a28d17b2513e3f72`
+          - `SMIX-2.5.0-Source.zip` — `08343fb8b9e7aef77025029c08bcb3b25ed9d059a53b2f11298b12c93c722167`
+          NOTES
+          if gh release view v2.5.0 >/dev/null 2>&1; then echo "Release already exists; stopping."; exit 1; fi
+          gh release create v2.5.0 --target "$target" --draft --title 'SMIX 2.5.0' --notes-file notes.md 'SMIX-2.5.0.apk' 'SMIX-2.5.0-Source.zip'
+          id=$(gh release view v2.5.0 --json databaseId --jq .databaseId)
+          gh api "repos/$GH_REPO/releases/$id" >assets.json
+          jq -e '.draft and (.assets|length==2) and (.assets|all(.state=="uploaded"))' assets.json
+          for asset in 'SMIX-2.5.0.apk' 'SMIX-2.5.0-Source.zip'; do
+            wanted=$(sha256sum "$asset" | cut -d' ' -f1)
+            got=$(jq -r --arg x "$asset" '.assets[]|select(.name==$x)|.digest' assets.json)
+            [[ "$got" == "sha256:$wanted" ]]
+          done
+          gh release edit v2.5.0 --draft=false --prerelease=false --latest
+          gh release view v2.5.0 --json url,isDraft,isPrerelease
