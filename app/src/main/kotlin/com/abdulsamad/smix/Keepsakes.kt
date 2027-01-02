@@ -2,6 +2,7 @@
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 
 package com.abdulsamad.smix
+import androidx.compose.ui.graphics.toArgb
 
 import android.app.AlarmManager
 import android.app.PendingIntent
@@ -201,11 +202,11 @@ internal fun renderCard(app: Smix, title: String, artist: String, note: String, 
     try {
         val canvas = android.graphics.Canvas(paper)
         val brush = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-        val shade = androidx.core.graphics.ColorUtils.blendARGB(0xff121a24.toInt(), accent, .36f)
-        brush.shader = android.graphics.LinearGradient(0f, 0f, 850f, 1350f, shade, 0xff090b14.toInt(), android.graphics.Shader.TileMode.CLAMP)
+        val shade = androidx.core.graphics.ColorUtils.blendARGB(BaseInk.toArgb(), accent, .36f)
+        brush.shader = android.graphics.LinearGradient(0f, 0f, 850f, 1350f, shade, BaseInk.toArgb(), android.graphics.Shader.TileMode.CLAMP)
         canvas.drawPaint(brush)
         brush.shader = null
-        brush.color = 0xffa2ead9.toInt()
+        brush.color = accent
         brush.textSize = 44f
         brush.isFakeBoldText = true
         canvas.drawText("SMIX   /   " + if (note.isBlank()) "MUSIC" else "POSTCARD", 74f, 119f, brush)

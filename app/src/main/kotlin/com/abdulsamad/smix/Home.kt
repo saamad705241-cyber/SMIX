@@ -67,9 +67,10 @@ import kotlinx.coroutines.*
 
 @Composable fun Skeleton() {
     val phase = if (Simple.current) null else rememberInfiniteTransition(label = "loading").animateFloat(-1f, 2f, infiniteRepeatable(tween(1150, easing = LinearEasing)), label = "shimmer")
+    val sheenColors=listOf(Night,LocalPalette.current.shimmer,Night)
     fun Modifier.sheen() = clip(Album).drawBehind {
         val x = (phase?.value ?: 0f) * size.width
-        drawRect(Brush.linearGradient(listOf(Night, Color(0xff554761), Night), Offset(x - 400, 0f), Offset(x + 220, 330f)))
+        drawRect(Brush.linearGradient(sheenColors, Offset(x - 400, 0f), Offset(x + 220, 330f)))
     }
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
         Spacer(Modifier.fillMaxWidth().height(158.dp).sheen())
@@ -320,9 +321,9 @@ import kotlinx.coroutines.*
     val order = remember(day, batch) { List(minOf(3, batch.size)) { batch[(day + it) % batch.size] } }
     val mood = remember(batch) { batch.flatMap { traits(it) }.filter { it in moods }.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key }
     val tone = when (mood) {
-        "Romance" -> Color(0xffa74774)
-        "Party", "Workout" -> Color(0xffce543e)
-        "Chill", "Focus" -> Color(0xff187b86)
+        "Romance" -> ToneRomance
+        "Party", "Workout" -> ToneParty
+        "Chill", "Focus" -> ToneChill
         else -> Color.hsv(((day * 37 + batch.first().key.hashCode()) and 0xffff) % 360f, .56f, .56f)
     }
     Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Ink, tone))), contentAlignment = Alignment.CenterEnd) {

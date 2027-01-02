@@ -261,6 +261,7 @@ import kotlinx.coroutines.*
 }
 
 @Composable fun StateIllustration(mark: Mark) {
+    val ink=Ink
     val a = Accent.current
     Box(Modifier.fillMaxWidth().height(if (mark == Mark.Heart) 180.dp else 122.dp), contentAlignment = Alignment.Center) {
         when (mark) {
@@ -287,7 +288,7 @@ import kotlinx.coroutines.*
                         if (n == 0) line.moveTo(x, y) else line.lineTo(x, y)
                     }
                     drawPath(line, a, style = Stroke(3.dp.toPx(), cap = StrokeCap.Round))
-                    drawCircle(Ink, mid * .62f)
+                    drawCircle(ink, mid * .62f)
                     drawCircle(a, mid * .62f, style = Stroke(3.dp.toPx()))
                 }
                 Text("!", color = a, fontWeight = FontWeight.Bold, fontSize = 34.sp)
@@ -308,7 +309,7 @@ import kotlinx.coroutines.*
                         path.lineTo(w, h)
                         path.lineTo(0f, h)
                         path.close()
-                        drawPath(path, Brush.verticalGradient(listOf(a.copy(.43f), Ink), startY = h * .5f, endY = h))
+                        drawPath(path, Brush.verticalGradient(listOf(a.copy(.43f), ink), startY = h * .5f, endY = h))
                     }
                 }
                 Glyph(Mark.Cloud, a, 66.dp)

@@ -43,14 +43,6 @@ import coil3.toBitmap
 import kotlin.math.*
 import kotlinx.coroutines.*
 
-val Ink = Color(0xff0b101a)
-val Night = Color(0xff171e2b)
-val Glass = Color(0xff222b39)
-val Paper = Color(0xfffdfaff)
-val Muted = Color(0xffcbc3d3)
-val Gold = Color(0xffa4f5db)
-val Iris = Color(0xffb4bfff)
-val Hair = Color.White.copy(alpha = .11f)
 val Accent = staticCompositionLocalOf { Gold }
 val Simple = staticCompositionLocalOf { false }
 val LocalDesk = staticCompositionLocalOf<Desk> { error("No player") }
@@ -73,7 +65,7 @@ val ShapeCard = RoundedCornerShape(26.dp)
         maxLines = lines, overflow = TextOverflow.Ellipsis
     )
 }
-fun Modifier.rim(shape: Shape = ShapeCard) = border(1.dp, Brush.linearGradient(listOf(Color.White.copy(.22f), Hair, Color.White.copy(.045f))), shape)
+fun Modifier.rim(shape: Shape = ShapeCard) = border(1.dp, Brush.linearGradient(listOf(Paper.copy(.22f), Hair, Paper.copy(.045f))), shape)
 fun clock(ms: Long): String {
     val seconds = ms.coerceAtLeast(0) / 1000
     return (seconds / 60).toString() + ":" + (seconds % 60).toString().padStart(2, '0')
@@ -89,7 +81,7 @@ fun clock(ms: Long): String {
             .placeholderMemoryCacheKey(t.image + "@168")
             .build()
     }
-    Box(modifier.clip(shape).background(Brush.linearGradient(listOf(Color(0xff494258), Night))), contentAlignment = Alignment.Center) {
+    Box(modifier.clip(shape).background(Brush.linearGradient(listOf(LocalPalette.current.shimmer, Night))), contentAlignment = Alignment.Center) {
         if (!ambient) Glyph(Mark.Disc, Muted)
         Crossfade(model, animationSpec = if (simple) snap() else tween(240), label = "album") { image -> AsyncImage(image, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
     }
@@ -125,7 +117,7 @@ fun clock(ms: Long): String {
 }
 
 @Composable fun AlertLine(message: String, action: String, retry: () -> Unit) {
-    Row(Modifier.fillMaxWidth().background(Color(0xff402d35)).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().background(ToneAlertsurface).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(message, Modifier.weight(1f), color = Paper, fontSize = 13.sp)
         TextButton(onClick = retry) { Text(ui(action)) }
     }

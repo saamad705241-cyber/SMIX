@@ -119,13 +119,7 @@ private val symbols = listOf(Mark.Stacks, Mark.Note, Mark.Headset, Mark.Globe, M
 private val purpose = listOf("Three mystery doors", "Today’s pick", "Listen without a title", "Your listening stamps", "Send a song & a note", "Save a favourite moment", "One mood to another", "From weeks gone by")
 
 @Composable fun Sunrise(d: Desk, greeting: String, recent: List<Track>) {
-    val hue = when (greeting) {
-        "First light" -> Color(0xffffc2bc)
-        "Good morning" -> Gold
-        "Good afternoon" -> Color(0xffffcf99)
-        "Good evening" -> Color(0xffdbaafa)
-        else -> Iris
-    }
+    val hue = Accent.current
     Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
         Text(greeting, Modifier.fillMaxWidth(), fontSize = 30.sp, fontWeight = FontWeight.Black, letterSpacing = (-.8).sp, color = hue)
         Spacer(Modifier.height(12.dp))
@@ -372,7 +366,7 @@ internal fun weekRecap(lib: Library, now: Long) = lib.events.filter { !it.skippe
                         var pick by remember { mutableIntStateOf(-1) }
                         Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             options.forEachIndexed { i, mood ->
-                                val shade = listOf(Gold, Iris, Color(0xffffc7ae))[i]
+                                val shade = listOf(Gold, Iris, TonePeach)[i]
                                 val door = RoundedCornerShape(80.dp, 80.dp, 8.dp, 8.dp)
                                 Box(
                                     Modifier.weight(1f).aspectRatio(.54f).background(Brush.verticalGradient(listOf(shade.copy(.38f), Night)), door).rim(door).clip(door).clickable(enabled = !loading) {

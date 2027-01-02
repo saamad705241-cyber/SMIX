@@ -212,19 +212,19 @@ class Connections(val d: Desk, val scope: CoroutineScope) {
             }.heightIn(min = 65.dp).padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(Modifier.size(34.dp).background(if (i == 0) Color.Red else Color(0xff1ed760), CircleShape), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(34.dp).background(if (i == 0) ProviderRed else ToneSpotify, CircleShape), contentAlignment = Alignment.Center) {
                 if (i == 0) {
-                    Glyph(Mark.Play, Color.White, 18.dp)
+                    Glyph(Mark.Play, Paper, 18.dp)
                 } else {
                     Canvas(Modifier.size(23.dp)) {
-                        repeat(3) { n -> drawArc(Ink, 245f, 52f, false, Offset(-size.width * .5f, size.height * (.14f + n * .23f)), Size(size.width * 2, size.height * 1.3f), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round)) }
+                        repeat(3) { n -> drawArc(BaseInk, 245f, 52f, false, Offset(-size.width * .5f, size.height * (.14f + n * .23f)), Size(size.width * 2, size.height * 1.3f), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round)) }
                     }
                 }
             }
             Text(name, Modifier.weight(1f).padding(horizontal = 9.dp), fontWeight = FontWeight.Bold)
             if (c.linked(name)) {
-                Glyph(Mark.Check, Color(0xff93ecb3))
-                Small(ui("Connected"), Color(0xff93ecb3))
+                Glyph(Mark.Check, ToneConnected)
+                Small(ui("Connected"), ToneConnected)
             } else if (c.busy == name) {
                 CircularProgressIndicator(Modifier.size(19.dp))
             } else {

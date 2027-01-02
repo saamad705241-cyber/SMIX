@@ -182,16 +182,16 @@ import kotlinx.coroutines.*
             val hub = Offset(r + (size.width - 2 * r) * reveal, size.height / 2)
             rotate(angle.value, hub) {
                 val shine = Brush.sweepGradient(
-                    listOf(Color(0xff08080b), Color(0xff56555f), Color.Black, Color(0xff18171b), Color.Black, Color(0xff42414b), Color(0xff08080b)),
+                    listOf(ToneVinyldark, ToneVinyllight, RecordBlack, ToneVinylbase, RecordBlack, ToneVinyledge, ToneVinyldark),
                     center = hub
                 )
                 drawCircle(shine, r, hub)
                 repeat(48) { index ->
-                    drawCircle(Color.White.copy(if (index % 6 == 0) .19f else .085f), r * (.35f + index * .0135f), hub, style = Stroke(.55.dp.toPx()))
+                    drawCircle(Paper.copy(if (index % 6 == 0) .19f else .085f), r * (.35f + index * .0135f), hub, style = Stroke(.55.dp.toPx()))
                 }
                 drawCircle(a, r * .34f, hub)
-                drawCircle(Ink, r * .055f, hub)
-                drawCircle(Color.White.copy(.28f), r, hub, style = Stroke(.8.dp.toPx()))
+                drawCircle(BaseInk, r * .055f, hub)
+                drawCircle(Paper.copy(.28f), r, hub, style = Stroke(.8.dp.toPx()))
             }
         }
         Crossfade(t, animationSpec = if (simple) snap() else tween(260), label = "sleeve") { art -> Art(art, Modifier.size(side).shadow(8.dp, ShapeCard), ShapeCard, 800) }
@@ -347,7 +347,7 @@ import kotlinx.coroutines.*
                         if (p != null && at < p.mediaItemCount && p.getMediaItemAt(at).mediaId == t.id) p.removeMediaItem(at)
                     }
                     Box(Modifier.fillMaxWidth().zIndex(if (y != 0f) 1f else 0f).then(if (y != 0f) Modifier.background(Glass) else Modifier)) {
-                        if (x < 0) Box(Modifier.align(Alignment.CenterEnd).padding(end = 13.dp).background(Color(0xff9b343e), Album).size(68.dp), contentAlignment = Alignment.Center) { Key(Mark.Trash, "Delete", action = ::remove) }
+                        if (x < 0) Box(Modifier.align(Alignment.CenterEnd).padding(end = 13.dp).background(ToneDestructive, Album).size(68.dp), contentAlignment = Alignment.Center) { Key(Mark.Trash, "Delete", action = ::remove) }
                         Box(
                             Modifier.graphicsLayer {
                                 translationX = x

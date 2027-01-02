@@ -70,7 +70,7 @@ val LocalPage = staticCompositionLocalOf<AnimatedVisibilityScope?> { null }
     return with(stage) { this@flight.sharedElement(rememberSharedContentState(id), page, boundsTransform = { _, _ -> tween(320) }) }
 }
 val rootPages = listOf(Page.Home, Page.Search, Page.Library, Page.Room)
-val tints = listOf(Gold, Color(0xffffb0dc), Color(0xff95e2bd), Color(0xffa0ceff))
+val tints = listOf(Gold, TonePink, ToneGreen, ToneBlue)
 
 @Composable fun PlayShape(pause: Boolean, c: Color, dp: Dp) {
     val x by animateFloatAsState(if (pause) 1f else 0f, if (Simple.current) snap() else tween(170), label = "play")
@@ -149,7 +149,7 @@ val tints = listOf(Gold, Color(0xffffb0dc), Color(0xff95e2bd), Color(0xffa0ceff)
     val simple = lib.calm || !animations || remember { d.app.getSystemService(android.app.ActivityManager::class.java).isLowRamDevice }
     val chosen = tints.getOrElse(d.opts.get("tint").toIntOrNull() ?: 0) { Gold }
     if (d.opts.on("match", true)) AlbumTone(d)
-    val accent by animateColorAsState(if (d.opts.on("match", true) && d.now != null) Color(tone) else chosen, if (simple) snap() else tween(320), label = "tone")
+    val accent by animateColorAsState(if (d.opts.on("match", true) && d.now != null) Color(tone) else if(d.now==null) Gold else chosen, if (simple) snap() else tween(320), label = "tone")
     val toast = remember { SnackbarHostState() }
     val vault = rememberSaveableStateHolder()
     val error by d.app.playbackError.collectAsStateWithLifecycle()
@@ -172,7 +172,8 @@ val tints = listOf(Gold, Color(0xffffb0dc), Color(0xff95e2bd), Color(0xffa0ceff)
     }
     LaunchedEffect(online) { if (online && !d.welcome && !d.testing && (d.frontError || d.app.station.value.isEmpty())) d.refresh() }
     BackHandler(!d.welcome && (d.page != Page.Home || d.sheet != null)) { d.back() }
-    MaterialExpressiveTheme(colorScheme = darkColorScheme(primary = accent, onPrimary = Ink, surface = Night, onSurface = Paper, onSurfaceVariant = Muted, surfaceContainer = Night, surfaceContainerHigh = Glass, surfaceContainerHighest = Glass, secondary = Iris, onSecondary = Ink, primaryContainer = Glass, onPrimaryContainer = Paper, background = Ink, onBackground = Paper)) {
+    CompositionLocalProvider(LocalPalette provides themeFor(accent)) {
+    MaterialExpressiveTheme(colorScheme = darkColorScheme(primary = accent, onPrimary = Ink, surface = Night, onSurface = Paper, onSurfaceVariant = Muted, surfaceContainer = Night, surfaceContainerHigh = Glass, surfaceContainerHighest = Glass, secondary = accent, onSecondary = Ink, primaryContainer = Glass, onPrimaryContainer = Paper, background = Ink, onBackground = Paper, secondaryContainer=Glass, onSecondaryContainer=Paper, surfaceVariant=Glass, outlineVariant=Hair, surfaceContainerLow=Night, surfaceContainerLowest=Ink, tertiary=accent)) {
         CompositionLocalProvider(Accent provides accent, Simple provides simple, LocalContentColor provides Paper, LocalDesk provides d, LocalShelf provides lib) {
             val edge = false
             Box(Modifier.fillMaxSize().background(Ink)) {
@@ -300,6 +301,7 @@ val tints = listOf(Gold, Color(0xffffb0dc), Color(0xff95e2bd), Color(0xffa0ceff)
     }
 }
 
+}
 @Composable fun overlaySpace(d: Desk) = if (WindowInsets.isImeVisible) {
     20.dp
 } else if (d.now == null) {

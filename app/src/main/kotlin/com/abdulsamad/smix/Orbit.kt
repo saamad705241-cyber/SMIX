@@ -46,6 +46,7 @@ import kotlinx.coroutines.*
 @Composable private fun RadiusDial(seed: Track) {
     val d = LocalDesk.current
     val accent = Accent.current
+    val palette=LocalPalette.current
     val value = d.radius
     val feedback = LocalHapticFeedback.current
     val simple = Simple.current
@@ -96,7 +97,7 @@ import kotlinx.coroutines.*
             drawCircle(Brush.radialGradient(listOf(accent.copy(.26f), Color.Transparent)))
             val corner = center - Offset(radius, radius)
             val extent = Size(radius * 2, radius * 2)
-            drawArc(Glass, 135f, 270f, false, corner, extent, style = Stroke(11.dp.toPx(), cap = StrokeCap.Round))
+            drawArc(palette.elevated, 135f, 270f, false, corner, extent, style = Stroke(11.dp.toPx(), cap = StrokeCap.Round))
             drawArc(accent, 135f, 270f * value, false, corner, extent, style = Stroke(9.dp.toPx(), cap = StrokeCap.Round))
             for (i in 0..36) {
                 val f = i / 36f
@@ -111,7 +112,7 @@ import kotlinx.coroutines.*
             val handle = point(value, radius)
             drawCircle(accent.copy(.21f), 18.dp.toPx(), handle)
             drawCircle(Paper, 11.dp.toPx(), handle)
-            drawCircle(Ink, 5.dp.toPx(), handle)
+            drawCircle(palette.background, 5.dp.toPx(), handle)
         }
         Art(seed, Modifier.size(126.dp).shadow(14.dp, CircleShape), CircleShape, 320)
         Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {

@@ -64,7 +64,7 @@ import kotlinx.coroutines.*
 
 @Composable fun MainButton(label: String, enabled: Boolean = true, secondary: Boolean = false, click: () -> Unit) {
     val a = Accent.current
-    Button(onClick = click, enabled = enabled, shape = RoundedCornerShape(17.dp), modifier = Modifier.fillMaxWidth().height(57.dp), border = if (secondary) BorderStroke(1.dp, a) else null, colors = ButtonDefaults.buttonColors(containerColor = if (secondary) Color.Transparent else a, contentColor = if (secondary) Paper else Ink, disabledContainerColor = Color(0xff433b50), disabledContentColor = Color(0xffeee8f4))) {
+    Button(onClick = click, enabled = enabled, shape = RoundedCornerShape(17.dp), modifier = Modifier.fillMaxWidth().height(57.dp), border = if (secondary) BorderStroke(1.dp, a) else null, colors = ButtonDefaults.buttonColors(containerColor = if (secondary) Color.Transparent else a, contentColor = if (secondary) Paper else Ink, disabledContainerColor = LocalPalette.current.disabled, disabledContentColor = Paper)) {
         Text(ui(label), fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
