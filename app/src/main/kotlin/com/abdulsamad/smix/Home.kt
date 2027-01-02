@@ -253,7 +253,7 @@ import kotlinx.coroutines.*
                         }
                     }
                     item {
-                        Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp).fillMaxWidth().flight("discover").background(Glass, Album).clip(Album).clickable { d.go(Page.Discover) }.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp).fillMaxWidth().background(Glass, Album).clip(Album).clickable { d.go(Page.Discover) }.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
                             Fan(data.ifEmpty { feed })
                             Column(Modifier.weight(1f).padding(horizontal = 13.dp)) {
                                 Title(ui("Discover"), 19)

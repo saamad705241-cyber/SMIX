@@ -129,7 +129,7 @@ import kotlinx.coroutines.*
     Column(Modifier.fillMaxWidth().padding(horizontal = 21.dp, vertical = 6.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).padding(end = 9.dp)) {
-                Title(t.title, 30, if (simple) Modifier else Modifier.basicMarquee(), 1)
+                Title(t.title, 30, if (simple) Modifier else Modifier.fadedMarquee(), 1)
                 Small(t.artist)
             }
             Key(Mark.Moon, "Sleep timer", if (deadline > 0) Accent.current else Paper) { d.sheet = DialogType.Timer }

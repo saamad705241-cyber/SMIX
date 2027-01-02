@@ -247,7 +247,7 @@ internal class Round(val d: Desk) {
             }
         }
     }
-    Column(Modifier.fillMaxSize().flight("discover").background(Ink), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxSize().background(Ink), horizontalAlignment = Alignment.CenterHorizontally) {
         Top("Discover", back = true) {
             TextButton(onClick = { showLikes = !showLikes }) { Text(if (showLikes) "Back to cards" else "Liked (${liked.size})") }
         }

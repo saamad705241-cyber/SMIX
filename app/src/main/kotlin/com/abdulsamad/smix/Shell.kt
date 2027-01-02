@@ -221,8 +221,8 @@ val tints = listOf(Gold, TonePink, ToneGreen, ToneBlue)
                                     }, label = "screen") { page ->
                                         CompositionLocalProvider(LocalPage provides this) {
                                             vault.SaveableStateProvider(page.name) {
-                                                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                                                    Box(Modifier.fillMaxHeight().widthIn(max = if (edge) 3200.dp else 840.dp).fillMaxWidth()) {
+                                                Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                                                    Box(Modifier.weight(1f).widthIn(max = if (edge) 3200.dp else 840.dp).fillMaxWidth()) {
                                                         when (page) {
                                                             Page.Home -> Home()
 
@@ -262,7 +262,7 @@ val tints = listOf(Gold, TonePink, ToneGreen, ToneBlue)
                                                         }
                                                     }
                                                     if (page in rootPages && !WindowInsets.isImeVisible) {
-                                                        Column(Modifier.align(Alignment.BottomCenter), horizontalAlignment = Alignment.CenterHorizontally) {
+                                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                                             d.now?.let { Mini(it) }
                                                             Spacer(Modifier.height(82.dp))
                                                         }
@@ -302,13 +302,7 @@ val tints = listOf(Gold, TonePink, ToneGreen, ToneBlue)
 }
 
 }
-@Composable fun overlaySpace(d: Desk) = if (WindowInsets.isImeVisible) {
-    20.dp
-} else if (d.now == null) {
-    102.dp
-} else {
-    184.dp
-}
+@Composable fun overlaySpace(d: Desk) = 12.dp
 
 @Composable fun Dock(page: Page) {
     val d = LocalDesk.current
@@ -366,7 +360,7 @@ val tints = listOf(Gold, TonePink, ToneGreen, ToneBlue)
     Row(Modifier.widthIn(max = 730.dp).fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).clip(Album).background(lerp(Night, a, .19f).copy(.92f)).rim(Album).then(gesture).clickable { d.go(Page.Player) }.padding(start = 9.dp, end = 3.dp, top = if (d.opts.get("mini") == "Compact") 2.dp else 8.dp, bottom = if (d.opts.get("mini") == "Compact") 2.dp else 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Art(t, Modifier.size(48.dp).then(if (preview) Modifier else Modifier.flight("current")), RoundedCornerShape(7.dp))
         Column(Modifier.weight(1f).padding(horizontal = 11.dp)) {
-            Title(t.title, 16, if (Simple.current) Modifier else Modifier.basicMarquee())
+            Title(t.title, 16, if (Simple.current) Modifier else Modifier.fadedMarquee())
             Small(t.artist)
             Spacer(Modifier.height(5.dp))
             Box(Modifier.fillMaxWidth().height(3.dp).background(Muted.copy(.22f), CircleShape)) {

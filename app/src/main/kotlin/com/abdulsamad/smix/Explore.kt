@@ -61,7 +61,7 @@ import kotlinx.coroutines.*
     ) {
         Art(t, Modifier.size(52.dp))
         Column(Modifier.weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(t.title, color = if (active) a else Paper, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text(t.title, modifier = if (Simple.current) Modifier else Modifier.fadedMarquee(), color = if (active) a else Paper, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             Small(secondary)
         }
         if (active) Bars()

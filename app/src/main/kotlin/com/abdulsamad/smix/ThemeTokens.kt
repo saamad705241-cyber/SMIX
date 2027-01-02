@@ -1,5 +1,4 @@
 /* Copyright (C) 2026 Abdul Samad. SPDX-License-Identifier: GPL-3.0-only */
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 
 package com.abdulsamad.smix
 

@@ -379,7 +379,14 @@ fun Options.choices() = get("taste").split("|").filter { it.isNotBlank() }.toSet
         if (loading) {
             LinearProgressIndicator(Modifier.fillMaxWidth().padding(16.dp))
         } else if (photos.isEmpty()) {
-            Hint(if (!online) "Connect to see artist photos" else "No artists found. Try another search.")
+            if (artist.isBlank()) {
+                FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    singers.forEach { singer ->
+                        FilterChip(selected=singer in selected, onClick={ update(singer) }, label={ Text(singer) })
+                    }
+                }
+            }
+            Hint(if (!online) "Connect to see artist photos" else "No artist photos found. Try another search.")
             TextButton(onClick = { retry++ }) { Text("Retry") }
         }
         photos.chunked(3).forEach { row ->

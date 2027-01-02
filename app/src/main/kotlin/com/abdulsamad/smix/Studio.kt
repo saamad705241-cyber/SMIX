@@ -75,15 +75,28 @@ fun clock(ms: Long): String {
     val ctx = LocalContext.current
     val simple = Simple.current
     val edge = if (simple) min(400, pixels) else pixels
-    val model = remember(t.image, edge) {
+    var attempt by remember(t.id, t.image) { mutableIntStateOf(0) }
+    var failed by remember(t.id,t.image) { mutableStateOf(false) }
+    LaunchedEffect(failed, attempt) {
+        if (failed && attempt < 2 && t.image.isNotBlank()) {
+            delay(700L * (attempt + 1))
+            failed = false
+            attempt++
+        }
+    }
+    val model = remember(t.image, edge, attempt) {
         ImageRequest.Builder(ctx).data(t.image).size(edge, edge).allowHardware(false)
             .memoryCacheKey(t.image + "@" + edge)
             .placeholderMemoryCacheKey(t.image + "@168")
             .build()
     }
     Box(modifier.clip(shape).background(Brush.linearGradient(listOf(LocalPalette.current.shimmer, Night))), contentAlignment = Alignment.Center) {
-        if (!ambient) Glyph(Mark.Disc, Muted)
-        Crossfade(model, animationSpec = if (simple) snap() else tween(240), label = "album") { image -> AsyncImage(image, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+        if (!ambient) Glyph(if (failed) Mark.Note else Mark.Disc, Accent.current)
+        Crossfade(model, animationSpec = if (simple) snap() else tween(240), label = "album") { image -> key(attempt) {
+            AsyncImage(image, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
+                onError = { if(image == model) failed = true },
+                onSuccess = { if(image == model) failed = false })
+        } }
     }
 }
 
@@ -156,3 +169,13 @@ fun clock(ms: Long): String {
         if (click != null) TextButton(onClick = click) { Text(ui(action)) }
     }
 }
+
+internal fun Modifier.fadedMarquee() = graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        val width = minOf(9.dp.toPx(), size.width / 5)
+        if (width > 0f) {
+            drawRect(Brush.horizontalGradient(listOf(Color.Transparent, Paper), endX=width), blendMode=BlendMode.DstIn)
+            drawRect(Brush.horizontalGradient(listOf(Paper, Color.Transparent), startX=size.width-width, endX=size.width), blendMode=BlendMode.DstIn)
+        }
+    }.basicMarquee().padding(horizontal=9.dp)

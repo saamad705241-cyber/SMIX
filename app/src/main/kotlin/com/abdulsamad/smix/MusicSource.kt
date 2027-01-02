@@ -122,7 +122,7 @@ class MusicSource(private val context: Context) {
                 emptyList()
             }
             val direct = clean(chart)
-            val names = chart.filterIsInstance<SongItem>().flatMap { it.artists }.map { it.name }.distinct().filter { n -> direct.none { it.title.equals(n, true) } }.take((12 - direct.size).coerceAtLeast(0))
+            val names = (chart.filterIsInstance<SongItem>().flatMap { it.artists }.map { it.name } + singers).distinct().filter { n -> direct.none { it.title.equals(n, true) } }.take((12 - direct.size).coerceAtLeast(0))
             val extra = names.chunked(4).flatMap { batch -> batch.map { name -> async { find(name).firstOrNull { it.title.equals(name, true) } } }.awaitAll().filterNotNull() }
             val result = clean(direct + extra).take(20)
             if (result.isNotEmpty()) {
@@ -141,9 +141,11 @@ class MusicSource(private val context: Context) {
             "Playlists" -> SearchFilter.COMMUNITY_PLAYLISTS
             else -> SearchFilter.SONGS
         }
-        val (items, next) = if (tail == null) tube.searchPage(q, filter).let { it.items to it.continuation } else tube.moreSearchResults(tail).let { it.items to it.continuation }
+        val pop = kind == "Songs" && q.trim().lowercase() in setOf("pop songs", "pop music", "pop")
+        val term = if (pop) "international pop hits English pop songs" else q
+        val (items, next) = if (tail == null) tube.searchPage(term, filter).let { it.items to it.continuation } else tube.moreSearchResults(tail).let { it.items to it.continuation }
         val tags = traits(Track("", q, "", "")).joinToString(" ")
-        val songs = items.tracks().map { it.copy(tags = tags) }
+        val songs = items.tracks().filterNot { pop && Regex("(?i)bollywood|hindi|from [“\\x22]").containsMatchIn(it.title) }.map { it.copy(tags = tags) }
         Results(songs, next?.takeUnless { it == tail }, items.filter { it is ArtistItem || it is AlbumItem || it is PlaylistItem })
     }
     suspend fun openGroup(entry: YTItem): List<Track> = withContext(Dispatchers.IO) {
