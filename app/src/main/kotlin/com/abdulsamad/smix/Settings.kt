@@ -88,6 +88,7 @@ fun Track.trusted(): Boolean {
                     d.shelf.edit { current ->
                         val merged = (current.trails + other.trails).groupBy { it.name }.map { (name, sets) -> Trail(name, sets.flatMap { it.songs }.distinctBy { it.id }) }
                         current.copy(
+                            stamps = (current.stamps + other.stamps).distinctBy { it.key }.takeLast(2500),
                             hearts = (current.hearts + other.hearts).distinctBy { it.id },
                             trails = merged,
                             events = (current.events + other.events).distinct().sortedByDescending { it.at }.take(350),
@@ -124,7 +125,7 @@ fun Track.trusted(): Boolean {
             }
         }
     }
-    return { save.launch(if (source) "SMIX-2.3-Source.zip" else "SMIX-library.json") }
+    return { save.launch(if (source) "SMIX-" + d.app.installedBuild + "-Source.zip" else "SMIX-library.json") }
 }
 
 @Composable private fun Directory(d: Desk) {
@@ -145,9 +146,14 @@ fun Track.trusted(): Boolean {
             }
         }
     }
-    block("Your music", Triple("Appearance", Mark.Disc, Page.Appearance), Triple("Player & queue", Mark.Queue, Page.Playback), Triple("Equalizer", Mark.Wave, Page.Equalizer), Triple("Lyrics", Mark.Note, Page.LyricsOptions), Triple("Music taste", Mark.Heart, Page.PreferencesMusic), Triple("Content & language", Mark.Globe, Page.Content))
+    block("Your music", Triple("Appearance", Mark.Disc, Page.Appearance), Triple("Roop", Mark.Roop, Page.Roop), Triple("Drive Mode", Mark.Headset, Page.Drive), Triple("Player & queue", Mark.Queue, Page.Playback), Triple("Equalizer", Mark.Wave, Page.Equalizer), Triple("Lyrics", Mark.Note, Page.LyricsOptions), Triple("Music taste", Mark.Heart, Page.PreferencesMusic), Triple("Content & language", Mark.Globe, Page.Content))
     block("Connections", Triple("Accounts & integrations", Mark.People, Page.Accounts), Triple("Devices & Android Auto", Mark.Devices, Page.Devices))
     block("Manage", Triple("Storage & downloads", Mark.Download, Page.Storage), Triple("Backup & restore", Mark.Reset, Page.Access), Triple("Privacy", Mark.Shield, Page.Privacy), Triple("Advanced", Mark.Wave, Page.Advanced), Triple("About SMIX", Mark.Info, Page.About))
+    if ("Check for updates".contains(q.trim(), true) || "App updates".contains(q.trim(), true)) {
+        count++
+        Group("App updates")
+        SectionCard { UpdateRow(d) }
+    }
     if (count == 0) Hint("No matching settings")
 }
 
@@ -178,6 +184,7 @@ fun Track.trusted(): Boolean {
                 Page.Settings -> Directory(d)
 
                 Page.Appearance -> {
+                    Line("Roop", Mark.Roop, p.get("roop", "Sitara")) { d.go(Page.Roop) }
                     d.now?.let { Mini(it, true) }
                     val match = p.on("match", true)
                     Pref("Match album colors", Mark.Disc, "match", true, if (match) "Album art sets the colors. Turn this off to choose a theme." else "Choose a theme below.")
@@ -194,7 +201,6 @@ fun Track.trusted(): Boolean {
                         }
                     }
                     SectionCard {
-                        Line("Player style", Mark.Picture, p.get("style", "Album")) { d.choose("Player style", listOf("Album", "Minimal"), p.get("style", "Album")) { p.set("style", it) } }
                         Line("Mini player", Mark.Devices, p.get("mini", "Standard")) { d.choose("Mini player", listOf("Standard", "Compact"), p.get("mini", "Standard")) { p.set("mini", it) } }
                         Line("Font & text size", Mark.Lyrics) { d.external(Intent(android.provider.Settings.ACTION_DISPLAY_SETTINGS)) }
                         Option("Reduce motion", "", Mark.Wave, lib.calm) { on -> d.shelf.edit { it.copy(calm = on) } }
@@ -202,11 +208,18 @@ fun Track.trusted(): Boolean {
                 }
 
                 Page.Playback -> {
+                    Line("Drive Mode", Mark.Headset) { d.go(Page.Drive) }
+                    Pref("Crossfade", Mark.Wave, "blend", false)
+                    if (p.get("hidden").isNotBlank()) {
+                        Line("Restore hidden songs", Mark.Reset) {
+                            p.set("hidden", "")
+                            d.info = "Songs restored"
+                        }
+                    }
                     d.now?.let { Mini(it, true) }
                     Group("Playback")
                     SectionCard {
                         AudioQuality(d)
-                        if (Build.VERSION.SDK_INT >= 26) Pref("Picture-in-picture", Mark.Expand, "pip", true)
                         Line("Sleep timer", Mark.Moon) { d.sheet = DialogType.Timer }
                         Line("Playback speed", Mark.Clock, d.speed.toString() + "×") { d.sheet = DialogType.Speed }
                     }
@@ -283,7 +296,7 @@ fun Track.trusted(): Boolean {
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                         Logo(100.dp)
                         Title("SMIX", 42)
-                        Small("Version 2.3")
+                        Small("Version " + d.app.installedBuild)
                     }
                     Row(Modifier.fillMaxWidth().padding(22.dp, 16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -293,16 +306,17 @@ fun Track.trusted(): Boolean {
                         Key(Mark.Instagram, "Instagram", Accent.current) { instagram(d) }
                     }
                     HorizontalDivider(color = Hair)
-                    UpdatePanel(d)
-                    HorizontalDivider(color = Hair)
                     Line("Privacy Policy", Mark.Shield) { policy = "Privacy Policy" }
                     Line("Open source licenses", Mark.Stacks) { d.sheet = DialogType.Licenses }
                     Line("Release notes", Mark.Lyrics) { d.go(Page.Release) }
                 }
 
                 Page.Release -> {
-                    Group("SMIX 2.3")
-                    Hint("Verified video previews, a new player tray, guided music taste, artist photos and live suggestions.")
+                    Group("SMIX 2.5.0")
+                    Hint("Audio-only player, Roop and eight music journeys.")
+                    Group("SMIX 2.4.1")
+                    Hint("Check for updates in Settings, download in the background and install verified releases.")
+                    Group("SMIX 2.4.0")
                 }
 
                 else -> Unit
@@ -318,42 +332,4 @@ fun Track.trusted(): Boolean {
 
 @Composable fun SectionCard(content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).clip(Cut).background(Night.copy(.83f)).padding(vertical = 6.dp), content = content)
-}
-
-
-@Composable private fun UpdatePanel(d: Desk) {
-    val updater = d.updater
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
-        Title("App updates", 20)
-        Spacer(Modifier.height(6.dp))
-        Text(updater.status, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-        if (updater.latestVersion != null) {
-            Spacer(Modifier.height(6.dp))
-            Text("Latest version: ${updater.latestVersion}", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelLarge)
-        }
-        if (updater.downloading) {
-            Spacer(Modifier.height(10.dp))
-            LinearProgressIndicator(progress = { updater.progress / 100f }, modifier = Modifier.fillMaxWidth())
-            Text("${updater.progress}% downloaded", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
-        }
-        if (updater.downloaded) {
-            Spacer(Modifier.height(8.dp))
-            Button(onClick = { updater.install() }, modifier = Modifier.fillMaxWidth()) {
-                Text("Install update")
-            }
-        }
-        Spacer(Modifier.height(6.dp))
-        OutlinedButton(
-            onClick = { updater.check(d.viewModelScope, force = true, autoDownload = true) },
-            enabled = !updater.checking && !updater.downloading,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(if (updater.checking) "Checking…" else "Check for updates")
-        }
-        if (updater.changelog.isNotBlank()) {
-            Spacer(Modifier.height(8.dp))
-            Text("What's new", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleSmall)
-            Text(updater.changelog, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-        }
-    }
 }

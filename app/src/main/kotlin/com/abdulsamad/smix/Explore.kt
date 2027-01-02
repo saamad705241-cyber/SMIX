@@ -55,7 +55,7 @@ import kotlinx.coroutines.*
     Row(
         Modifier.padding(horizontal = 10.dp, vertical = 2.dp).clip(RoundedCornerShape(20.dp))
             .background(if (active) a.copy(.14f) else Night.copy(.63f))
-            .combinedClickable(onClick = onClick ?: { d.play(t) }, onLongClick = { d.menu(t) })
+            .combinedClickable(onClick = onClick ?: { d.play(t) }, onLongClick = { d.preview = t })
             .padding(start = 9.dp, end = 3.dp, top = 7.dp, bottom = 7.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -105,7 +105,7 @@ import kotlinx.coroutines.*
     val d = LocalDesk.current
     LazyRow(contentPadding = PaddingValues(horizontal = 19.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         items(tracks, key = { it.id }) { song ->
-            Column(Modifier.width(130.dp).clip(Album).combinedClickable(onClick = { select(song) }, onLongClick = { d.menu(song) })) {
+            Column(Modifier.width(130.dp).clip(Album).combinedClickable(onClick = { select(song) }, onLongClick = { d.preview = song })) {
                 Art(song, Modifier.size(130.dp).rim(Album), Album, 320)
                 Spacer(Modifier.height(9.dp))
                 Title(song.title, 15)
@@ -129,7 +129,7 @@ import kotlinx.coroutines.*
     }
     LaunchedEffect(q, d.committed) { list.scrollToItem(0) }
     Column(Modifier.fillMaxSize()) {
-        Top("Search")
+        Top("Search", "Explore") { Key(Mark.Clock, "Recent plays") { d.collection(2) } }
         if (!online) {
             Offline(d)
             return
@@ -148,7 +148,7 @@ import kotlinx.coroutines.*
             )
         )
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("Songs", "Artists", "Albums", "Playlists", "Videos").forEach { category ->
+            listOf("Songs", "Artists", "Albums", "Playlists").forEach { category ->
                 FilterChip(selected = category == d.filter, onClick = {
                     if (category != d.filter) {
                         d.filter = category
@@ -179,12 +179,15 @@ import kotlinx.coroutines.*
                     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         itemsIndexed(genres) { i, genre ->
                             Box(
-                                Modifier.size(126.dp, 80.dp).clip(Album).background(tints[i % 4].copy(.24f)).clickable {
+                                Modifier.size(142.dp, 86.dp).clip(Cut).background(Brush.linearGradient(listOf(lerp(Night, tints[i % 4], .38f), Night))).rim(Cut).clickable {
                                     d.filter = "Songs"
                                     send(genre + " songs")
                                 },
                                 contentAlignment = Alignment.Center
-                            ) { Title(genre, 16) }
+                            ) {
+                                Box(Modifier.align(Alignment.TopEnd).padding(10.dp)) { Glyph(listOf(Mark.Note, Mark.Wave, Mark.Disc, Mark.Orbit)[i % 4], tints[i % 4].copy(.75f), 25.dp) }
+                                Title(genre, 16, Modifier.align(Alignment.BottomStart).padding(12.dp))
+                            }
                         }
                     }
                 }

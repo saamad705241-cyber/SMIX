@@ -14,7 +14,7 @@ import okhttp3.OkHttpClient
 
 /** One pipe per Media3 loader. Resolution, segment reads and reconnects stay off the UI thread. */
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
-class StreamPipe(private val app: Smix, private val http: OkHttpClient, private val movie: Movie? = null, private val soundtrack: Boolean = false) : BaseDataSource(true) {
+class StreamPipe(private val app: Smix, private val http: OkHttpClient) : BaseDataSource(true) {
     private var current: Uri? = null
     private var upstream: DataSource? = null
     private var rest = -1L
@@ -34,8 +34,8 @@ class StreamPipe(private val app: Smix, private val http: OkHttpClient, private 
         val id = spec.uri.lastPathSegment ?: throw IOException("Missing track")
         offset = spec.position
         return io {
-            val grant = movie?.grant ?: runBlocking { app.source.resolve(id, app.shelf.data.value.economy) }
-            val total = (if (movie != null && !soundtrack) grant.stream.videoContentLengthBytes else grant.stream.contentLengthBytes)?.takeIf { it > 0 }
+            val grant = runBlocking { app.source.resolve(id, app.shelf.data.value.economy) }
+            val total = grant.stream.contentLengthBytes?.takeIf { it > 0 }
             rest = when {
                 total == null -> spec.length
                 spec.length < 0 -> (total - offset).coerceAtLeast(0)
@@ -54,7 +54,7 @@ class StreamPipe(private val app: Smix, private val http: OkHttpClient, private 
                     producer = CoroutineScope(Dispatchers.IO).launch {
                         try {
                             var at = target
-                            (if (movie != null && !soundtrack) grant.video() else grant.audio()).collect { chunk ->
+                            grant.audio().collect { chunk ->
                                 if (chunk.endRangeExclusive > at) {
                                     if (chunk.startRange > at) throw IOException("Missing audio segment")
                                     val skip = (at - chunk.startRange).toInt()
@@ -85,7 +85,7 @@ class StreamPipe(private val app: Smix, private val http: OkHttpClient, private 
         }
         val source = OkHttpDataSource.Factory(http).setDefaultRequestProperties(meta.headers).createDataSource()
         upstream = source
-        val available = source.open(DataSpec.Builder().setUri(if (movie != null && !soundtrack) grant.videoUrl ?: grant.audioUrl else grant.audioUrl).setPosition(offset).setLength(portion).build())
+        val available = source.open(DataSpec.Builder().setUri(grant.audioUrl).setPosition(offset).setLength(portion).build())
         if (rest < 0 && available >= 0) {
             rest = available
             portion = available

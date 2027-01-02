@@ -57,6 +57,9 @@ class ScreenTest {
     }
 
     @Test fun allScreensRenderWithOfflineFixtures() {
+        // Drive vsync with idleFor so continuous animations cannot advance virtual time forever.
+        org.robolectric.shadows.ShadowChoreographer.setPaused(true)
+        org.robolectric.shadows.ShadowChoreographer.setFrameDelay(java.time.Duration.ofMillis(16))
         val owner = Robolectric.buildActivity(ComponentActivity::class.java).setup()
         val activity = owner.get()
         val app = activity.application as Smix
@@ -85,13 +88,21 @@ class ScreenTest {
         val looper = Shadows.shadowOf(Looper.getMainLooper())
         val files = File("build/qa").apply { mkdirs() }
         val hashes = mutableSetOf<Int>()
-        val screens = listOf(Page.Home, Page.Search, Page.Orbit, Page.Library, Page.Player, Page.Queue, Page.Settings, Page.About, Page.Appearance, Page.LyricsOptions, Page.Content, Page.Equalizer, Page.PreferencesMusic, Page.Playback, Page.Room, Page.Lyrics, Page.Discover)
-        val cases = screens.map { it.name } + (0..9).map { "Setup" + it } + listOf("Offline", "Failure", "Empty", "Downloads", "Loading", "ActiveRoom", "Summary")
+        val screens = listOf(Page.Home, Page.Roop, Page.Drive, Page.Charts, Page.Studio, Page.Search, Page.Orbit, Page.Library, Page.Player, Page.Queue, Page.Settings, Page.About, Page.Appearance, Page.LyricsOptions, Page.Content, Page.Equalizer, Page.PreferencesMusic, Page.Playback, Page.Room, Page.Lyrics, Page.Discover)
+        val cases = screens.map { it.name } + routes.indices.map { "MusicStudio$it" } + (1..4).map { "CoverTest$it" } + (0..9).map { "Setup" + it } + listOf("Offline", "Failure", "Empty", "Downloads", "Loading", "ActiveRoom", "Summary")
         for (name in cases) {
             val page = screens.find { it.name == name }
             d.welcome = name.startsWith("Setup")
             if (d.welcome) d.setup = name.last().digitToInt()
             if (page != null) d.go(page)
+            if (name.startsWith("MusicStudio")) {
+                d.go(Page.Studio)
+                d.studio = routes[name.last().digitToInt()]
+            }
+            if (name.startsWith("CoverTest")) {
+                d.opts.set("roop", sleeves[name.last().digitToInt()])
+                d.go(Page.Player)
+            }
             when (name) {
                 "Offline" -> {
                     d.go(Page.Home)

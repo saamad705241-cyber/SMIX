@@ -18,7 +18,8 @@ data class Library(
     val learn: Boolean = true,
     val smart: Boolean = true,
     val calm: Boolean = false,
-    val economy: Boolean = false
+    val economy: Boolean = false,
+    val stamps: List<Track> = emptyList()
 
 ) {
     val recent get() = events.filterNot { it.skipped }.map { it.song }.distinctBy { it.id }
@@ -32,7 +33,8 @@ data class Library(
         if (!learn || ms < 1200L) return this
         val meaningful = min(30000L, if (song.seconds > 0) song.seconds * 500L else 30000L)
         if (!manual && ms < meaningful) return this
-        return copy(events = (listOf(Listen(song, now, manual && ms < meaningful)) + events).take(350))
+        val skipped = manual && ms < meaningful
+        return copy(events = (listOf(Listen(song, now, skipped)) + events).take(350), stamps = if (skipped) stamps else earnStamp(stamps, song))
     }
 }
 
@@ -173,4 +175,15 @@ fun correction(q: String, options: List<String>): String? {
     }
     val hit = options.distinct().filter { abs(it.length - a.length) <= limit }.map { it to distance(it.lowercase()) }.minByOrNull { it.second }
     return hit?.takeIf { it.second in 1..limit }?.first
+}
+
+internal fun earnStamp(prior: List<Track>, t: Track): List<Track> {
+    val tags = traits(t).filter { it in genres || it in languages }.toMutableSet()
+    var newArtist = t.lead.isNotBlank()
+    for (s in prior) {
+        if (s.lead == t.lead) newArtist = false
+        if (tags.isNotEmpty()) tags.removeAll(traits(s))
+        if (!newArtist && tags.isEmpty()) return prior
+    }
+    return if (newArtist || tags.isNotEmpty()) (prior + t).takeLast(2500) else prior
 }

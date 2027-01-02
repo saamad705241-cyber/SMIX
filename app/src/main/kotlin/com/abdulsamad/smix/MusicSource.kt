@@ -139,7 +139,6 @@ class MusicSource(private val context: Context) {
             "Albums" -> SearchFilter.ALBUMS
             "Artists" -> SearchFilter.ARTISTS
             "Playlists" -> SearchFilter.COMMUNITY_PLAYLISTS
-            "Videos" -> SearchFilter.VIDEOS
             else -> SearchFilter.SONGS
         }
         val (items, next) = if (tail == null) tube.searchPage(q, filter).let { it.items to it.continuation } else tube.moreSearchResults(tail).let { it.items to it.continuation }
@@ -170,8 +169,51 @@ class MusicSource(private val context: Context) {
             }
         }.awaitAll().flatten().distinctBy { it.id }
     }
-    suspend fun trending(): List<Track> = withContext(Dispatchers.IO) {
-        tube.charts().sections.flatMap { it.items }.tracks().ifEmpty { search("trending songs").tracks }
+
+    // Only use the official chart feed. Never manufacture rankings from search results.
+    suspend fun indiaWeekly(): List<Track> = withContext(Dispatchers.IO) {
+        val http = HttpClient(OkHttp) {
+            install(ContentNegotiation) {
+                json(
+                    Json {
+                        ignoreUnknownKeys = true
+                        explicitNulls = false
+                        isLenient = true
+                    }
+                )
+            }
+            install(HttpTimeout) { requestTimeoutMillis = 15000 }
+        }
+        val client = InnerTube(http)
+        client.locale = com.metrolist.innertubex.models.YouTubeLocale("IN", "en")
+        try {
+            val chart = client.charts()
+            val entry = chart.sections.flatMap { it.items }.filterIsInstance<PlaylistItem>().firstOrNull { indiaChart(it.title) }
+            if (entry != null) {
+                val page = client.playlistPage(entry.playlistId) ?: return@withContext emptyList()
+                if (!indiaChart(page.playlist.title)) return@withContext emptyList()
+                val items = page.items.items.toMutableList()
+                var cursor = page.items.continuation
+                val seen = hashSetOf<PageContinuation>()
+                while (items.size < 100 && seen.size < 5) {
+                    val token = cursor ?: break
+                    if (!seen.add(token)) break
+                    val more = try {
+                        client.moreItems(token)
+                    } catch (e: Exception) {
+                        ensureActive()
+                        break
+                    }
+                    items.addAll(more.items)
+                    cursor = more.continuation
+                }
+                items.take(100).takeWhile { it is SongItem }.flatMap { listOf(it).tracks() }
+            } else {
+                chart.sections.firstOrNull { indiaChart(it.title.orEmpty()) }?.items.orEmpty().take(100).takeWhile { it is SongItem }.flatMap { listOf(it).tracks() }
+            }
+        } finally {
+            http.close()
+        }
     }
     suspend fun neighbors(id: String) = withContext(Dispatchers.IO) {
         tube.watchQueue(videoId = id, playlistId = "RDAMVM" + id).items.items.tracks().filterNot { it.id == id }
@@ -216,70 +258,4 @@ class MusicSource(private val context: Context) {
         }
         timed.ifEmpty { tube.lyricsForVideo(id)?.text.orEmpty().lines().filter { it.isNotBlank() }.map { LyricLine(it, -1, -1) } }
     }
-    suspend fun alignment(m: Movie): Long? = coroutineScope {
-        suspend fun times(id: String) = try {
-            tube.syncedLyricsForVideo(id)?.lines.orEmpty()
-        } catch (e: Exception) {
-            currentCoroutineContext().ensureActive()
-            emptyList()
-        }
-        val original = async { times(m.song) }
-        val upload = async { times(m.id) }
-        lyricOffset(original.await(), upload.await())
-    }
-    suspend fun movie(t: Track): Movie? = withContext(Dispatchers.IO) {
-        val tried = mutableSetOf<String>()
-        for (suffix in listOf("", " official music video")) {
-            val hits = try {
-                tube.searchPage(t.title + " " + t.artist + suffix, SearchFilter.VIDEOS).items.filterIsInstance<SongItem>()
-            } catch (e: Exception) {
-                ensureActive()
-                continue
-            }
-            val matched = hits.filter { it.musicVideoType == "MUSIC_VIDEO_TYPE_OMV" && !Regex("""(?i)\b(lyric[s]?|lyrical|visualizer|audio only|official audio)\b""").containsMatchIn(it.title) && (it.id == t.id || sameRecording(t, it.title, it.artists.map { a -> a.name }, it.durationSeconds ?: 0)) }
-                .sortedByDescending {
-                    when {
-                        it.id == t.id -> 4
-                        it.musicVideoType == "MUSIC_VIDEO_TYPE_OMV" -> 3
-                        it.title.contains("official", true) -> 2
-                        else -> 1
-                    }
-                }
-            for (candidate in matched) {
-                if (!tried.add(candidate.id)) continue
-                val grant = try {
-                    withTimeoutOrNull(9500) { resolver.resolve(candidate.id, ContentHints(wantVideo = true, maxVideoHeight = 720).withStreamCapabilities(allowHls = false), AudioQuality.AUTO, emptySet()) }
-                } catch (e: Exception) {
-                    ensureActive()
-                    null
-                } ?: continue
-                val ready = when (grant) {
-                    is PlayableStream.Direct -> grant.videoUrl != null || grant.stream.mimeType?.startsWith("video/") == true
-                    is PlayableStream.Sabr -> grant.videoVariants.isNotEmpty() || grant.stream.videoItag != null
-                    else -> false
-                }
-                if (ready) return@withContext Movie(t.id, candidate.id, grant, (candidate.durationSeconds ?: t.seconds) - t.seconds)
-            }
-        }
-        null
-    }
-}
-internal fun sameRecording(t: Track, title: String, artists: List<String>, seconds: Int): Boolean {
-    fun clean(s: String) = s.lowercase().replace(Regex("""\b(official|lyric[s]?|lyrical|music video|video|audio|hd|4k|full song|visualizer)\b"""), " ").replace(Regex("""[^\p{L}\p{M}\p{N}]+"""), " ").trim()
-    val name = clean(t.title)
-    val lead = clean(t.lead)
-    val upload = clean(title)
-    if (name.isBlank() || lead.isBlank() || t.seconds <= 0 || seconds <= 0 || kotlin.math.abs(seconds - t.seconds) > minOf(90, t.seconds / 2)) return false
-    return artists.any { clean(it) == lead } && upload in setOf(name, "$name $lead", "$lead $name")
-}
-data class Movie(val song: String, val id: String, val grant: PlayableStream, val extra: Int)
-
-// Ignore repeated chorus lines. Multiple independent timestamps must agree.
-internal fun lyricOffset(audio: List<LyricLine>, film: List<LyricLine>): Long? {
-    fun unique(lines: List<LyricLine>) = lines.filter { it.startMillis >= 0 }.groupBy { it.text.lowercase().filter(Char::isLetterOrDigit) }.filter { it.key.length >= 5 && it.value.size == 1 }.mapValues { it.value.single().startMillis }
-    val video = unique(film)
-    val differences = unique(audio).mapNotNull { (key, start) -> video[key]?.minus(start) }.sorted()
-    if (differences.size < 3) return null
-    val median = differences[differences.size / 2]
-    return median.takeIf { kotlin.math.abs(it) < 95000 && differences.count { v -> kotlin.math.abs(v - median) < 1100 } * 3 >= differences.size * 2 }
 }

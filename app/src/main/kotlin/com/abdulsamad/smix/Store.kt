@@ -39,6 +39,7 @@ internal fun Library.encode() = JSONObject().apply {
     put("smart", smart)
     put("calm", calm)
     put("economy", economy)
+    put("stamps", stamps.records())
 }.toString()
 
 internal fun decode(value: String): Library {
@@ -54,7 +55,8 @@ internal fun decode(value: String): Library {
         o.optBoolean("learn", true),
         o.optBoolean("smart", true),
         o.optBoolean("calm"),
-        o.optBoolean("economy")
+        o.optBoolean("economy"),
+        o.optJSONArray("stamps")?.songs()?.filter { it.trusted() }?.takeLast(2500).orEmpty()
     )
 }
 
