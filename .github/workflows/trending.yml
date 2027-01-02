@@ -1,0 +1,55 @@
+name: SMIX India charts
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [data/reels.json, scripts/trending.py, .github/workflows/trending.yml]
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: india-charts
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check previous publication
+        id: age
+        run: |
+          python3 - <<'PY'
+          import os,datetime,json,pathlib
+          f=pathlib.Path('data/trending.json')
+          if f.exists():
+              at=datetime.datetime.fromisoformat(json.loads(f.read_text())['updatedAt'])
+              if datetime.datetime.now(datetime.timezone.utc)-at > datetime.timedelta(hours=24):
+                  with open(os.environ['GITHUB_OUTPUT'],'a') as out: print('stale=true',file=out)
+          PY
+      - run: python3 scripts/trending.py
+      - name: Publish validated metadata
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/trending.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Refresh India music charts'
+            git push origin HEAD:main
+          fi
+      - name: Alert repository owner
+        if: failure() || steps.age.outputs.stale == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title='SMIX Trending needs attention'
+          body="@${GITHUB_REPOSITORY_OWNER} The chart job failed or the previous chart was over 24 hours old. Check ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          issue=$(gh issue list --state open --json number,title --jq '.[] | select(.title=="SMIX Trending needs attention") | .number' | head -1)
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi

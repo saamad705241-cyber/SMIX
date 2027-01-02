@@ -1,0 +1,843 @@
+{
+  "schema": 1,
+  "updatedAt": "2027-01-02T15:44:37+00:00",
+  "generatedAt": "2027-01-02T15:44:37.949817+00:00",
+  "top": {
+    "source": "Apple Music · India",
+    "songs": [
+      {
+        "id": "6814002647",
+        "title": "Ashke",
+        "artist": "Karan Aujla & MXRCI",
+        "releaseDate": "2026-09-25",
+        "rank": 1,
+        "movement": null
+      },
+      {
+        "id": "6814002652",
+        "title": "Straight Up",
+        "artist": "Karan Aujla & MXRCI",
+        "releaseDate": "2026-09-25",
+        "rank": 2,
+        "movement": null
+      },
+      {
+        "id": "6838298913",
+        "title": "Luxury",
+        "artist": "Cheema Y & Gur Sidhu",
+        "releaseDate": "2026-11-27",
+        "rank": 3,
+        "movement": null
+      },
+      {
+        "id": "1658012467",
+        "title": "On Top",
+        "artist": "Karan Aujla",
+        "releaseDate": "2022-11-24",
+        "rank": 4,
+        "movement": null
+      },
+      {
+        "id": "1858961217",
+        "title": "Gehra Hua",
+        "artist": "Shashwat Sachdev, Arijit Singh, Irshad Kamil & Armaan Khan",
+        "releaseDate": "2025-12-05",
+        "rank": 5,
+        "movement": null
+      },
+      {
+        "id": "1753101077",
+        "title": "Antidote",
+        "artist": "Karan Aujla",
+        "releaseDate": "2024-06-26",
+        "rank": 6,
+        "movement": null
+      },
+      {
+        "id": "6824423330",
+        "title": "Aeroplane (From \"Think Indie\")",
+        "artist": "Paal Dabba",
+        "releaseDate": "2026-10-24",
+        "rank": 7,
+        "movement": null
+      },
+      {
+        "id": "6829145293",
+        "title": "Tu Mil Jaaye (From \"KING\")",
+        "artist": "Sachin-Jigar, Arijit Singh, Ed Sheeran, Madhubanti Bagchi & Kumaar",
+        "releaseDate": "2026-11-03",
+        "rank": 8,
+        "movement": null
+      },
+      {
+        "id": "6816387183",
+        "title": "Tum Se Tum Tak",
+        "artist": "Niyam",
+        "releaseDate": "2026-10-15",
+        "rank": 9,
+        "movement": null
+      },
+      {
+        "id": "6854801517",
+        "title": "Rendu Hrudayalu (From \"SPIRIT\") - Telugu",
+        "artist": "Vishal Mishra & Anantha Sriram",
+        "releaseDate": "2027-01-01",
+        "rank": 10,
+        "movement": null
+      },
+      {
+        "id": "6819312875",
+        "title": "Dilruba Dilnasheen",
+        "artist": "Rito Riba & Siddhant Kaushal",
+        "releaseDate": "2026-10-16",
+        "rank": 11,
+        "movement": null
+      },
+      {
+        "id": "6804643315",
+        "title": "Radhimaa (feat. Sai Smriti) [From \"Think Indie\"]",
+        "artist": "Sai Abhyankkar, Nargis Teji, Asma Teji & Vivek",
+        "releaseDate": "2026-08-24",
+        "rank": 12,
+        "movement": null
+      },
+      {
+        "id": "6824473553",
+        "title": "Veezha Veera (From \"OM Chapter 1: Udhiram  - The Blood Wood\") [Tamil]",
+        "artist": "Sai Abhyankkar, Tippu & Arun Srinivasan",
+        "releaseDate": "2026-10-19",
+        "rank": 13,
+        "movement": null
+      },
+      {
+        "id": "6832237877",
+        "title": "FA FA FA (From \"O.M: Operation Mole\")",
+        "artist": "Sai Abhyankkar & Thamizh Aadhavan",
+        "releaseDate": "2026-11-08",
+        "rank": 14,
+        "movement": null
+      },
+      {
+        "id": "1829591983",
+        "title": "For A Reason",
+        "artist": "Karan Aujla & Ikky",
+        "releaseDate": "2025-08-22",
+        "rank": 15,
+        "movement": null
+      },
+      {
+        "id": "1752427648",
+        "title": "Tainu Khabar Nahi",
+        "artist": "Sachin-Jigar, Arijit Singh & Amitabh Bhattacharya",
+        "releaseDate": "2024-06-01",
+        "rank": 16,
+        "movement": null
+      },
+      {
+        "id": "6840976922",
+        "title": "Softly",
+        "artist": "Karan Aujla & Ikky",
+        "releaseDate": "2023-08-17",
+        "rank": 17,
+        "movement": null
+      },
+      {
+        "id": "6838298911",
+        "title": "Brownie",
+        "artist": "Cheema Y & Gur Sidhu",
+        "releaseDate": "2026-11-27",
+        "rank": 18,
+        "movement": null
+      },
+      {
+        "id": "1275543935",
+        "title": "Shree Hanuman Chalisa",
+        "artist": "Hariharan",
+        "releaseDate": "1992-01-01",
+        "rank": 19,
+        "movement": null
+      },
+      {
+        "id": "1831237608",
+        "title": "Arz Kiya Hai  Coke Studio Bharat",
+        "artist": "Anuv Jain",
+        "releaseDate": "2025-08-20",
+        "rank": 20,
+        "movement": null
+      },
+      {
+        "id": "1745062759",
+        "title": "Winning Speech",
+        "artist": "Karan Aujla & MXRCI",
+        "releaseDate": "2024-05-17",
+        "rank": 21,
+        "movement": null
+      },
+      {
+        "id": "1829591922",
+        "title": "I Really Do...",
+        "artist": "Karan Aujla & Ikky",
+        "releaseDate": "2025-08-22",
+        "rank": 22,
+        "movement": null
+      },
+      {
+        "id": "6838299173",
+        "title": "Louie V (feat. Gurlez Akhtar)",
+        "artist": "Cheema Y & Gur Sidhu",
+        "releaseDate": "2026-11-27",
+        "rank": 23,
+        "movement": null
+      },
+      {
+        "id": "6830559550",
+        "title": "Kya Baat Hai (feat. Pranjal Dahiya)",
+        "artist": "Bintu Pabra & Manisha Sharma",
+        "releaseDate": "2026-11-11",
+        "rank": 24,
+        "movement": null
+      },
+      {
+        "id": "1819981707",
+        "title": "At Peace",
+        "artist": "Karan Aujla & Ikky",
+        "releaseDate": "2025-06-17",
+        "rank": 25,
+        "movement": null
+      },
+      {
+        "id": "6782573111",
+        "title": "Low Fade",
+        "artist": "Karan Aujla & MXRCI",
+        "releaseDate": "2026-06-21",
+        "rank": 26,
+        "movement": null
+      },
+      {
+        "id": "1779786209",
+        "title": "Wavy",
+        "artist": "Karan Aujla & Jay Trak",
+        "releaseDate": "2024-11-15",
+        "rank": 27,
+        "movement": null
+      },
+      {
+        "id": "1854466376",
+        "title": "Khat",
+        "artist": "Navjot Ahuja",
+        "releaseDate": "2025-12-03",
+        "rank": 28,
+        "movement": null
+      },
+      {
+        "id": "1653219849",
+        "title": "Apna Bana Le (From \"Bhediya\")",
+        "artist": "Arijit Singh, Sachin-Jigar & Amitabh Bhattacharya",
+        "releaseDate": "2022-11-05",
+        "rank": 29,
+        "movement": null
+      },
+      {
+        "id": "1839416338",
+        "title": "Deewane (feat. BIR)",
+        "artist": "Navaan Sandhu",
+        "releaseDate": "2025-09-19",
+        "rank": 30,
+        "movement": null
+      },
+      {
+        "id": "1468448742",
+        "title": "Tujhe Kitna Chahne Lage",
+        "artist": "Arijit Singh",
+        "releaseDate": "2019-05-31",
+        "rank": 31,
+        "movement": null
+      },
+      {
+        "id": "6828014155",
+        "title": "Kangana Tera Ni",
+        "artist": "Abeer Arora",
+        "releaseDate": "2026-10-27",
+        "rank": 32,
+        "movement": null
+      },
+      {
+        "id": "673521359",
+        "title": "Khuda Jaane",
+        "artist": "Vishal & Shekhar, KK & Shilpa Rao",
+        "releaseDate": "2008-07-05",
+        "rank": 33,
+        "movement": null
+      },
+      {
+        "id": "1881837853",
+        "title": "Pavazha Malli (From \"Think Indie\")",
+        "artist": "Sai Abhyankkar, Shruti Haasan & Vivek",
+        "releaseDate": "2026-03-05",
+        "rank": 34,
+        "movement": null
+      },
+      {
+        "id": "6817733637",
+        "title": "One Name",
+        "artist": "Anirudh Ravichander & Super Subu",
+        "releaseDate": "2026-09-29",
+        "rank": 35,
+        "movement": null
+      },
+      {
+        "id": "1885907881",
+        "title": "Jaiye Sajana",
+        "artist": "Shashwat Sachdev, Jasmine Sandlas & Satinder Sartaaj",
+        "releaseDate": "2026-03-17",
+        "rank": 36,
+        "movement": null
+      },
+      {
+        "id": "6838298915",
+        "title": "Baba Marley",
+        "artist": "Cheema Y & Gur Sidhu",
+        "releaseDate": "2026-11-27",
+        "rank": 37,
+        "movement": null
+      },
+      {
+        "id": "6769094197",
+        "title": "Jackpot",
+        "artist": "Cheema Y & Gur Sidhu",
+        "releaseDate": "2026-05-21",
+        "rank": 38,
+        "movement": null
+      },
+      {
+        "id": "1842069636",
+        "title": "Dooriyan",
+        "artist": "Pritam & Mohit Chauhan",
+        "releaseDate": "2009-07-31",
+        "rank": 39,
+        "movement": null
+      },
+      {
+        "id": "1267390213",
+        "title": "Hawayein",
+        "artist": "Pritam & Arijit Singh",
+        "releaseDate": "2017-07-26",
+        "rank": 40,
+        "movement": null
+      },
+      {
+        "id": "1858961581",
+        "title": "Naal Nachna",
+        "artist": "Shashwat Sachdev, Afsana Khan, Irshad Kamil & Reble",
+        "releaseDate": "2025-12-05",
+        "rank": 41,
+        "movement": null
+      },
+      {
+        "id": "6797860184",
+        "title": "IYKYK",
+        "artist": "Jxggi, Dishant & Sickboi",
+        "releaseDate": "2026-08-20",
+        "rank": 42,
+        "movement": null
+      },
+      {
+        "id": "1134725347",
+        "title": "Tum Se Hi",
+        "artist": "Pritam & Mohit Chauhan",
+        "releaseDate": "2007-09-18",
+        "rank": 43,
+        "movement": null
+      },
+      {
+        "id": "6785497626",
+        "title": "Barsaat",
+        "artist": "Banjaare & Roni",
+        "releaseDate": "2026-07-09",
+        "rank": 44,
+        "movement": null
+      },
+      {
+        "id": "1885907879",
+        "title": "Jaan Se Guzarte Hain",
+        "artist": "Shashwat Sachdev & Khan Saab",
+        "releaseDate": "2026-03-17",
+        "rank": 45,
+        "movement": null
+      },
+      {
+        "id": "1167416565",
+        "title": "Darkhaast (feat. Arijit Singh, Sunidhi Chauhan)",
+        "artist": "Mithoon",
+        "releaseDate": "2016-09-13",
+        "rank": 46,
+        "movement": null
+      },
+      {
+        "id": "6795543551",
+        "title": "Alaakaa Loova (From \"OM Chapter 1: Udhiram  - The Blood Wood\") [Tamil]",
+        "artist": "Sai Abhyankkar & Rokesh",
+        "releaseDate": "2026-07-28",
+        "rank": 47,
+        "movement": null
+      },
+      {
+        "id": "6831184295",
+        "title": "Zeher",
+        "artist": "Praagya & Jvstsayin",
+        "releaseDate": "2026-11-18",
+        "rank": 48,
+        "movement": null
+      },
+      {
+        "id": "6786654320",
+        "title": "KALYANI (Remix)",
+        "artist": "ARJN, KDS, FIFTY4 & Shreya Ghoshal",
+        "releaseDate": "2026-07-01",
+        "rank": 49,
+        "movement": null
+      },
+      {
+        "id": "1829591986",
+        "title": "Boyfriend",
+        "artist": "Karan Aujla & Ikky",
+        "releaseDate": "2025-08-22",
+        "rank": 50,
+        "movement": null
+      },
+      {
+        "id": "1581006912",
+        "title": "Lover",
+        "artist": "Diljit Dosanjh",
+        "releaseDate": "2021-08-21",
+        "rank": 51,
+        "movement": null
+      },
+      {
+        "id": "6817733628",
+        "title": "Bindaas",
+        "artist": "Deepthi Suresh, Anirudh Ravichander & Super Subu",
+        "releaseDate": "2026-09-30",
+        "rank": 52,
+        "movement": null
+      },
+      {
+        "id": "1879493592",
+        "title": "Bairan",
+        "artist": "Banjaare",
+        "releaseDate": "2026-01-23",
+        "rank": 53,
+        "movement": null
+      },
+      {
+        "id": "1070912818",
+        "title": "Kabira",
+        "artist": "Pritam, Tochi Raina & Rekha Bhardwaj",
+        "releaseDate": "2013-03-30",
+        "rank": 54,
+        "movement": null
+      },
+      {
+        "id": "1826025330",
+        "title": "Monica (From \"Coolie\") (Tamil)",
+        "artist": "Anirudh Ravichander, Sublahshini, Asal Kolaar & Vishnu Edavan",
+        "releaseDate": "2025-07-11",
+        "rank": 55,
+        "movement": null
+      },
+      {
+        "id": "1478998926",
+        "title": "Ghungroo (From \"War\")",
+        "artist": "Arijit Singh, Shilpa Rao & Vishal & Shekhar",
+        "releaseDate": "2019-09-05",
+        "rank": 56,
+        "movement": null
+      },
+      {
+        "id": "1824400209",
+        "title": "Barbaad",
+        "artist": "The Rish & Jubin Nautiyal",
+        "releaseDate": "2025-06-10",
+        "rank": 57,
+        "movement": null
+      },
+      {
+        "id": "1648624479",
+        "title": "Wo Noor",
+        "artist": "AP Dhillon",
+        "releaseDate": "2022-10-07",
+        "rank": 58,
+        "movement": null
+      },
+      {
+        "id": "6826504729",
+        "title": "POKITO",
+        "artist": "Daddy Yankee & Diljit Dosanjh",
+        "releaseDate": "2026-10-30",
+        "rank": 59,
+        "movement": null
+      },
+      {
+        "id": "1825572382",
+        "title": "Ranjha",
+        "artist": "Noor Chahal",
+        "releaseDate": "2025-07-22",
+        "rank": 60,
+        "movement": null
+      },
+      {
+        "id": "1875907951",
+        "title": "5-7",
+        "artist": "Karan Aujla & MXRCI",
+        "releaseDate": "2026-02-18",
+        "rank": 61,
+        "movement": null
+      },
+      {
+        "id": "6838218699",
+        "title": "FA FA FA (From \"O.M: Operation Mole\")",
+        "artist": "Sai Abhyankkar & Thamizh Aadhavan",
+        "releaseDate": "2026-11-23",
+        "rank": 62,
+        "movement": null
+      },
+      {
+        "id": "1348996917",
+        "title": "Tera Yaar Hoon Main",
+        "artist": "Arijit Singh",
+        "releaseDate": "2018-02-14",
+        "rank": 63,
+        "movement": null
+      },
+      {
+        "id": "6834208201",
+        "title": "Dilhaara",
+        "artist": "Outstation",
+        "releaseDate": "2026-11-19",
+        "rank": 64,
+        "movement": null
+      },
+      {
+        "id": "6838299163",
+        "title": "Ghost",
+        "artist": "Cheema Y & Gur Sidhu",
+        "releaseDate": "2026-11-27",
+        "rank": 65,
+        "movement": null
+      },
+      {
+        "id": "1829591995",
+        "title": "MF Gabhru!",
+        "artist": "Karan Aujla & Ikky",
+        "releaseDate": "2025-08-01",
+        "rank": 66,
+        "movement": null
+      },
+      {
+        "id": "6804657226",
+        "title": "LAAVAN",
+        "artist": "Jasmine Sandlas & Mofusion",
+        "releaseDate": "2024-12-11",
+        "rank": 67,
+        "movement": null
+      },
+      {
+        "id": "1858961566",
+        "title": "Lutt Le Gaya",
+        "artist": "Shashwat Sachdev & Simran Choudhary",
+        "releaseDate": "2025-12-05",
+        "rank": 68,
+        "movement": null
+      },
+      {
+        "id": "1782109856",
+        "title": "Hanuman Chalisa-Lofi",
+        "artist": "Rasraj Ji Maharaj",
+        "releaseDate": "2023-04-04",
+        "rank": 69,
+        "movement": null
+      },
+      {
+        "id": "6831048833",
+        "title": "Aeroplane",
+        "artist": "Sushin Shyam, Gana Bala & Rajpriyan",
+        "releaseDate": "2026-10-19",
+        "rank": 70,
+        "movement": null
+      },
+      {
+        "id": "1796165815",
+        "title": "Young G.O.A.T",
+        "artist": "Cheema Y & Gur Sidhu",
+        "releaseDate": "2025-02-19",
+        "rank": 71,
+        "movement": null
+      },
+      {
+        "id": "1468448741",
+        "title": "Kaise Hua",
+        "artist": "Vishal Mishra",
+        "releaseDate": "2019-06-13",
+        "rank": 72,
+        "movement": null
+      },
+      {
+        "id": "6838299185",
+        "title": "G-Star",
+        "artist": "Cheema Y & Gur Sidhu",
+        "releaseDate": "2026-11-27",
+        "rank": 73,
+        "movement": null
+      },
+      {
+        "id": "1123241858",
+        "title": "Phir Se Ud Chala",
+        "artist": "Mohit Chauhan",
+        "releaseDate": "2011-09-30",
+        "rank": 74,
+        "movement": null
+      },
+      {
+        "id": "1537035416",
+        "title": "Tere Liye",
+        "artist": "Atif Aslam & Shreya Ghoshal",
+        "releaseDate": "2010-01-01",
+        "rank": 75,
+        "movement": null
+      },
+      {
+        "id": "6794313992",
+        "title": "Pesamale",
+        "artist": "Siri Xander & Arra Aria Khayal",
+        "releaseDate": "2026-07-30",
+        "rank": 76,
+        "movement": null
+      },
+      {
+        "id": "6850304203",
+        "title": "Tu Mil Jaaye",
+        "artist": "Sachin-Jigar, Arijit Singh, Ed Sheeran, Madhubanti Bagchi & Kumaar",
+        "releaseDate": "2026-12-21",
+        "rank": 77,
+        "movement": null
+      },
+      {
+        "id": "6840033877",
+        "title": "Daddy Cool - KING Version (From \"KING\")",
+        "artist": "Sachin-Jigar, Boney M., Arijit Singh, Shilpa Rao & Kumaar",
+        "releaseDate": "2026-11-27",
+        "rank": 78,
+        "movement": null
+      },
+      {
+        "id": "1540255874",
+        "title": "Aabaad Barbaad",
+        "artist": "Pritam & Arijit Singh",
+        "releaseDate": "2020-10-22",
+        "rank": 79,
+        "movement": null
+      },
+      {
+        "id": "1858961214",
+        "title": "Ishq Jalakar - Karvaan",
+        "artist": "Shashwat Sachdev, Shahzad Ali, Subhadeep Das Chowdhury, Armaan Khan, Irshad Kamil, Roshan & Sahir Ludhianvi",
+        "releaseDate": "2025-12-05",
+        "rank": 80,
+        "movement": null
+      },
+      {
+        "id": "1858961209",
+        "title": "Dhurandhar - Title Track",
+        "artist": "Shashwat Sachdev, Hanumankind, Jasmine Sandlas, Sudhir Yaduvanshi, Charanjit Ahuja, Muhammad Sadiq, Ranjit Kaur & Babu Singh Maan",
+        "releaseDate": "2025-10-15",
+        "rank": 81,
+        "movement": null
+      },
+      {
+        "id": "1721543292",
+        "title": "Sahiba",
+        "artist": "Aditya Rikhari",
+        "releaseDate": "2023-12-19",
+        "rank": 82,
+        "movement": null
+      },
+      {
+        "id": "1440871420",
+        "title": "Starboy (feat. Daft Punk)",
+        "artist": "The Weeknd",
+        "releaseDate": "2016-09-21",
+        "rank": 83,
+        "movement": null
+      },
+      {
+        "id": "1537031094",
+        "title": "Pehli Nazar Mein",
+        "artist": "Atif Aslam & Pritam",
+        "releaseDate": "2008-01-25",
+        "rank": 84,
+        "movement": null
+      },
+      {
+        "id": "6836419941",
+        "title": "Paisa",
+        "artist": "Duryodhan Rana & Hiten",
+        "releaseDate": "2026-11-20",
+        "rank": 85,
+        "movement": null
+      },
+      {
+        "id": "6842324448",
+        "title": "Or Bta",
+        "artist": "Sintaa & Xtacy",
+        "releaseDate": "2026-12-05",
+        "rank": 86,
+        "movement": null
+      },
+      {
+        "id": "1169015785",
+        "title": "Channa Mereya",
+        "artist": "Pritam & Arijit Singh",
+        "releaseDate": "2016-09-29",
+        "rank": 87,
+        "movement": null
+      },
+      {
+        "id": "6812756870",
+        "title": "I Met Her Again",
+        "artist": "Maan Panu & Tav",
+        "releaseDate": "2026-09-29",
+        "rank": 88,
+        "movement": null
+      },
+      {
+        "id": "6838299283",
+        "title": "LOA",
+        "artist": "Cheema Y & Gur Sidhu",
+        "releaseDate": "2026-11-27",
+        "rank": 89,
+        "movement": null
+      },
+      {
+        "id": "6817733410",
+        "title": "One Sun One Moon",
+        "artist": "Anirudh Ravichander, Super Subu, M.S Krsna & HEISENBERG",
+        "releaseDate": "2026-09-25",
+        "rank": 90,
+        "movement": null
+      },
+      {
+        "id": "1174924385",
+        "title": "Bulleya",
+        "artist": "Pritam, Amit Mishra & Shilpa Rao",
+        "releaseDate": "2016-09-16",
+        "rank": 91,
+        "movement": null
+      },
+      {
+        "id": "1635014240",
+        "title": "Kesariya (From \"Brahmastra\")",
+        "artist": "Pritam, Arijit Singh & Amitabh Bhattacharya",
+        "releaseDate": "2022-07-17",
+        "rank": 92,
+        "movement": null
+      },
+      {
+        "id": "6815217781",
+        "title": "Rathinamo (Female Version)",
+        "artist": "Saurav Srisan & Tanisha Gnanavel",
+        "releaseDate": "2026-07-22",
+        "rank": 93,
+        "movement": null
+      },
+      {
+        "id": "1824400210",
+        "title": "Tum Ho Toh",
+        "artist": "Vishal Mishra, Hansika Pareek & Raj Shekhar",
+        "releaseDate": "2025-06-17",
+        "rank": 94,
+        "movement": null
+      },
+      {
+        "id": "1826786269",
+        "title": "Never Fold",
+        "artist": "Sidhu Moose Wala",
+        "releaseDate": "2022-04-25",
+        "rank": 95,
+        "movement": null
+      },
+      {
+        "id": "6838218698",
+        "title": "Veezha Veera (From \"O.M: Operation Mole\")",
+        "artist": "Sai Abhyankkar, Tippu & Arun Srinivasan",
+        "releaseDate": "2026-11-23",
+        "rank": 96,
+        "movement": null
+      },
+      {
+        "id": "6809412195",
+        "title": "Old Money",
+        "artist": "Khasa Aala Chahar & Manya Yadav",
+        "releaseDate": "2026-09-11",
+        "rank": 97,
+        "movement": null
+      },
+      {
+        "id": "1070912815",
+        "title": "Ilahi",
+        "artist": "Pritam & Arijit Singh",
+        "releaseDate": "2013-03-30",
+        "rank": 98,
+        "movement": null
+      },
+      {
+        "id": "6840976627",
+        "title": "Jee Ni Lagda",
+        "artist": "Karan Aujla & Ikky",
+        "releaseDate": "2023-08-18",
+        "rank": 99,
+        "movement": null
+      },
+      {
+        "id": "6769824836",
+        "title": "Raga of Revenge (From \"DC\")",
+        "artist": "Anirudh Ravichander",
+        "releaseDate": "2026-05-16",
+        "rank": 100,
+        "movement": null
+      }
+    ]
+  },
+  "new": {
+    "source": "Apple Music · India",
+    "songs": [
+      {
+        "id": "6854801517",
+        "title": "Rendu Hrudayalu (From \"SPIRIT\") - Telugu",
+        "artist": "Vishal Mishra & Anantha Sriram",
+        "releaseDate": "2027-01-01",
+        "rank": 1,
+        "movement": null
+      },
+      {
+        "id": "6850304203",
+        "title": "Tu Mil Jaaye",
+        "artist": "Sachin-Jigar, Arijit Singh, Ed Sheeran, Madhubanti Bagchi & Kumaar",
+        "releaseDate": "2026-12-21",
+        "rank": 2,
+        "movement": null
+      },
+      {
+        "id": "6842324448",
+        "title": "Or Bta",
+        "artist": "Sintaa & Xtacy",
+        "releaseDate": "2026-12-05",
+        "rank": 3,
+        "movement": null
+      }
+    ]
+  },
+  "reels": {
+    "source": "SMIX editorial",
+    "songs": []
+  }
+}
